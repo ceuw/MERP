@@ -1,4 +1,6 @@
 import { Product, PRODUCT_CATEGORIES, PRODUCT_STATUSES } from '../models/Product.js';
+import { Purchase } from '../models/Purchase.js';
+import { Order } from '../models/Order.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
@@ -233,6 +235,18 @@ export const updateProduct = asyncHandler(async (req, res) => {
 export const archiveProduct = asyncHandler(async (req, res) => {
   const product = await Product.findById(req.params.id);
   if (!product) throw new ApiError(404, 'Product not found');
+
+  if (String(req.query.permanent) === 'true') {
+    const [purchaseRef, orderRef] = await Promise.all([
+      Purchase.exists({ 'items.product': product._id }),
+      Order.exists({ 'items.product': product._id }),
+    ]);
+    if (purchaseRef || orderRef) {
+      throw new ApiError(400, 'This product is used in purchases/orders and cannot be permanently deleted. Archive it instead.');
+    }
+    await product.deleteOne();
+    return res.json({ message: 'Product deleted' });
+  }
 
   product.status = 'archived';
   await product.save();

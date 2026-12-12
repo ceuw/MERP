@@ -10,6 +10,7 @@ import {
   AlertTriangle,
   IndianRupee,
   Boxes,
+  Trash2,
 } from 'lucide-react';
 import PageHeader from '../components/PageHeader.jsx';
 import EmptyState from '../components/EmptyState.jsx';
@@ -330,6 +331,16 @@ export default function InventoryPage() {
     }
   };
 
+  const remove = async (product) => {
+    if (!window.confirm(`Permanently delete "${product.name}"? This cannot be undone.`)) return;
+    try {
+      await api.delete(`/products/${product._id}?permanent=true`);
+      await load();
+    } catch (err) {
+      window.alert(err.message || 'Could not delete product');
+    }
+  };
+
   const hasFilters = !!(search || category || stock || status !== 'active');
 
   return (
@@ -480,7 +491,7 @@ export default function InventoryPage() {
                     <span className="text-[var(--muted)]">Qty {product.stockQuantity}</span>
                   </div>
 
-                  <div className="mt-3 flex items-center gap-2">
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
                     <button onClick={() => openEdit(product)} className="btn btn-secondary min-h-[40px] px-3 py-2 text-sm">
                       <Pencil size={16} />
                       <span>Edit</span>
@@ -494,6 +505,13 @@ export default function InventoryPage() {
                         <span>Archive</span>
                       </button>
                     )}
+                    <button
+                      onClick={() => remove(product)}
+                      className="btn btn-ghost min-h-[40px] px-3 py-2 text-sm text-[var(--danger)]"
+                    >
+                      <Trash2 size={16} />
+                      <span>Delete</span>
+                    </button>
                   </div>
                 </div>
               </div>

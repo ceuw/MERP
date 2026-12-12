@@ -46,10 +46,14 @@ and this project aims to follow [Semantic Versioning](https://semver.org/) when 
   - Report endpoints for profit overview, sales by date/channel, best sellers, inventory valuation, and expenses by category.
   - CSV export (`format=csv`) for report endpoints.
   - Mobile-first Reports page with date range filter and CSV downloads.
+- Dashboard refinement:
+  - Date-range filter for dashboard summary.
+  - Sales-by-day chart (Recharts) on dashboard.
 
 ### Changed
 - Updated `AGENTS.md` and `PLAN.md` to explicitly prioritize a mobile-first UI for phone usage.
 - Replaced server dev script from `nodemon` to `node --watch`.
+- Renamed business branding to Dial-Up Closet.
 
 ### Notes
 - Remaining: dashboard chart/date-range refinement, safety hardening, UI polish, and automated tests.

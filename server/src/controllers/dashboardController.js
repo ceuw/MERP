@@ -4,7 +4,23 @@ import { Purchase } from '../models/Purchase.js';
 import { Expense } from '../models/Expense.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
+function parseRange(query) {
+  const hasFrom = Boolean(query.from);
+  const hasTo = Boolean(query.to);
+  if (!hasFrom && !hasTo) return { from: null, to: null };
+  const now = new Date();
+  const from = hasFrom ? new Date(query.from) : new Date(now.getFullYear(), 0, 1);
+  const to = hasTo ? new Date(query.to) : now;
+  from.setHours(0, 0, 0, 0);
+  to.setHours(23, 59, 59, 999);
+  return { from, to };
+}
+
 export const getDashboardSummary = asyncHandler(async (req, res) => {
+  const { from, to } = parseRange(req.query);
+  const orderMatch = from && to ? { orderDate: { $gte: from, $lte: to } } : {};
+  const purchaseMatch = from && to ? { purchaseDate: { $gte: from, $lte: to } } : {};
+  const expenseMatch = from && to ? { date: { $gte: from, $lte: to } } : {};
   const [productAgg] = await Product.aggregate([
     { $match: { status: 'active' } },
     {
@@ -18,7 +34,7 @@ export const getDashboardSummary = asyncHandler(async (req, res) => {
   ]);
 
   const [salesAgg] = await Order.aggregate([
-    { $match: { status: { $nin: ['Cancelled'] } } },
+    { $match: { ...orderMatch, status: { $nin: ['Cancelled'] } } },
     {
       $group: {
         _id: null,
@@ -41,7 +57,7 @@ export const getDashboardSummary = asyncHandler(async (req, res) => {
 
   // Adjust for returned orders: subtract their totals/COGS (simple MVP treatment)
   const [returnsAgg] = await Order.aggregate([
-    { $match: { status: 'Returned' } },
+    { $match: { ...orderMatch, status: 'Returned' } },
     {
       $group: {
         _id: null,
@@ -60,7 +76,7 @@ export const getDashboardSummary = asyncHandler(async (req, res) => {
   ]);
 
   const [purchaseAgg] = await Purchase.aggregate([
-    { $match: { status: { $ne: 'Cancelled' } } },
+    { $match: { ...purchaseMatch, status: { $ne: 'Cancelled' } } },
     {
       $group: {
         _id: null,
@@ -71,12 +87,19 @@ export const getDashboardSummary = asyncHandler(async (req, res) => {
   ]);
 
   const [receivablesAgg] = await Order.aggregate([
-    { $match: { status: { $nin: ['Cancelled', 'Returned'] } } },
+    { $match: { ...orderMatch, status: { $nin: ['Cancelled', 'Returned'] } } },
     { $group: { _id: null, outstandingReceivablesPaise: { $sum: '$dueAmountPaise' } } },
   ]);
 
   const [expenseAgg] = await Expense.aggregate([
+    { $match: expenseMatch },
     { $group: { _id: null, totalExpensesPaise: { $sum: '$amountPaise' } } },
+  ]);
+
+  const salesByDate = await Order.aggregate([
+    { $match: { ...orderMatch, status: { $nin: ['Cancelled'] } } },
+    { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$orderDate' } }, salesPaise: { $sum: '$totalPaise' } } },
+    { $sort: { _id: 1 } },
   ]);
 
   const grossSales = salesAgg?.totalSalesPaise || 0;
@@ -104,6 +127,8 @@ export const getDashboardSummary = asyncHandler(async (req, res) => {
       outstandingReceivablesPaise: receivablesAgg?.outstandingReceivablesPaise || 0,
       outstandingPayablesPaise: purchaseAgg?.outstandingPayablesPaise || 0,
     },
+    salesByDate: salesByDate.map((r) => ({ date: r._id, salesPaise: r.salesPaise })),
+    range: { from, to },
     recentOrders,
     recentPurchases,
   });

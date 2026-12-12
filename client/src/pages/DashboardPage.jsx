@@ -1,16 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Package, ShoppingCart, TrendingUp, AlertTriangle, IndianRupee, Receipt } from 'lucide-react';
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import PageHeader from '../components/PageHeader.jsx';
 import { api } from '../api/client.js';
 import { formatINRPaise } from '../utils/money.js';
-import { formatDate } from '../utils/date.js';
+import { formatDate, toDateInputValue } from '../utils/date.js';
 
 function StatCard({ icon: Icon, label, value, note, tone = 'default' }) {
-  const toneStyles = {
-    default: 'bg-[#f7f7f5] text-[#3f3f3f]',
-    accent: 'bg-[#fbf1eb] text-[#b86a3c]',
-    warn: 'bg-[#fff8e8] text-[#a06a12]',
-  };
+  const toneStyles = { default: 'bg-[#f7f7f5] text-[#3f3f3f]', accent: 'bg-[#fbf1eb] text-[#b86a3c]', warn: 'bg-[#fff8e8] text-[#a06a12]' };
   return (
     <div className="card p-4">
       <div className="flex items-start justify-between gap-3">
@@ -29,18 +26,31 @@ function StatCard({ icon: Icon, label, value, note, tone = 'default' }) {
 
 export default function DashboardPage() {
   const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
 
-  useEffect(() => {
-    let active = true;
-    api.get('/dashboard/summary')
-      .then((res) => { if (active) setData(res.data); })
-      .catch(() => {});
-    return () => { active = false; };
-  }, []);
+  const load = async (range = {}) => {
+    setLoading(true);
+    try {
+      const params = {};
+      if (range.from) params.from = range.from;
+      if (range.to) params.to = range.to;
+      const res = await api.get('/dashboard/summary', { params });
+      setData(res.data);
+    } catch {
+      // keep UI usable
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { load({}); }, []);
 
   const s = data?.summary;
   const recentOrders = data?.recentOrders || [];
   const recentPurchases = data?.recentPurchases || [];
+  const chartData = (data?.salesByDate || []).map((d) => ({ date: d.date.slice(5), sales: (d.salesPaise || 0) / 100 }));
 
   const stats = [
     { icon: IndianRupee, label: 'Total Sales', value: s ? formatINRPaise(s.totalSalesPaise) : '—', note: 'Excl. cancelled/returns', tone: 'accent' },
@@ -55,67 +65,64 @@ export default function DashboardPage() {
     <div>
       <PageHeader title="Dashboard" subtitle="A quick look at how Dial-Up Closet is doing." />
 
+      <div className="card p-4 mb-4">
+        <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3 items-end">
+          <div><label className="label">From</label><input type="date" className="input" value={from} onChange={(e) => setFrom(e.target.value)} /></div>
+          <div><label className="label">To</label><input type="date" className="input" value={to} onChange={(e) => setTo(e.target.value)} /></div>
+          <div className="flex gap-2">
+            <button className="btn btn-primary w-full sm:w-auto" onClick={() => load({ from, to })} disabled={loading}>{loading ? 'Loading...' : 'Apply'}</button>
+            {(from || to) && <button className="btn btn-secondary w-full sm:w-auto" onClick={() => { setFrom(''); setTo(''); load({}); }}>Clear</button>}
+          </div>
+        </div>
+        <p className="mt-2 text-xs text-[var(--muted)]">{from || to ? `Showing ${from || '...'} to ${to || '...'}` : 'Showing all-time data.'}</p>
+      </div>
+
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
         {stats.map((item) => <StatCard key={item.label} {...item} />)}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
-        <div className="card p-5">
-          <div className="mb-4">
-            <h2 className="text-base font-semibold text-[var(--text)]">Recent orders</h2>
-            <p className="text-sm text-[var(--muted)]">Latest sales activity</p>
-          </div>
-          {recentOrders.length === 0 ? (
-            <div className="py-8 text-center text-sm text-[var(--muted)] border border-dashed border-[var(--border)] rounded-xl bg-[#fcfcfa]">
-              No orders yet. Sales will show up here.
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {recentOrders.map((o) => (
-                <div key={o._id} className="flex items-center justify-between gap-3 py-2 border-b border-[var(--border)] last:border-b-0 last:pb-0">
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-[var(--text)] truncate">{o.customerName || 'Guest'}</p>
-                    <p className="text-xs text-[var(--muted)]">{o.orderNumber} · {formatDate(o.orderDate)}</p>
-                  </div>
-                  <p className="text-sm font-medium text-[var(--text)] flex-shrink-0">{formatINRPaise(o.totalPaise)}</p>
-                </div>
-              ))}
-            </div>
-          )}
+      <div className="card p-5 mt-4">
+        <div className="mb-4">
+          <h2 className="text-base font-semibold text-[var(--text)]">Sales overview</h2>
+          <p className="text-sm text-[var(--muted)]">Revenue by day for the selected period.</p>
         </div>
-
-        <div className="card p-5">
-          <div className="mb-4">
-            <h2 className="text-base font-semibold text-[var(--text)]">Recent purchases</h2>
-            <p className="text-sm text-[var(--muted)]">Latest inventory buys</p>
+        {chartData.length === 0 ? (
+          <div className="h-48 flex items-center justify-center border border-dashed border-[var(--border)] rounded-xl bg-[#fcfcfa] text-sm text-[var(--muted)]">
+            No sales data for this period.
           </div>
-          {recentPurchases.length === 0 ? (
-            <div className="py-8 text-center text-sm text-[var(--muted)] border border-dashed border-[var(--border)] rounded-xl bg-[#fcfcfa]">
-              No purchases yet. Supplier purchases will show up here.
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {recentPurchases.map((p) => (
-                <div key={p._id} className="flex items-center justify-between gap-3 py-2 border-b border-[var(--border)] last:border-b-0 last:pb-0">
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-[var(--text)] truncate">{p.supplierName}</p>
-                    <p className="text-xs text-[var(--muted)]">{p.purchaseNumber} · {formatDate(p.purchaseDate)}</p>
-                  </div>
-                  <p className="text-sm font-medium text-[var(--text)] flex-shrink-0">{formatINRPaise(p.totalAmountPaise)}</p>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        ) : (
+          <div className="h-56 sm:h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={chartData} margin={{ top: 8, right: 8, left: -10, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="salesFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#c97a4a" stopOpacity={0.25} />
+                    <stop offset="95%" stopColor="#c97a4a" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#ececea" vertical={false} />
+                <XAxis dataKey="date" tick={{ fontSize: 12, fill: '#777' }} tickLine={false} axisLine={false} />
+                <YAxis tick={{ fontSize: 12, fill: '#777' }} tickLine={false} axisLine={false} width={50} />
+                <Tooltip formatter={(value) => [`₹${Number(value).toLocaleString('en-IN')}`, 'Sales']} />
+                <Area type="monotone" dataKey="sales" stroke="#c97a4a" strokeWidth={2} fill="url(#salesFill)" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        )}
       </div>
 
-      <div className="card p-5 mt-4">
-        <div className="mb-2">
-          <h2 className="text-base font-semibold text-[var(--text)]">Sales overview</h2>
-          <p className="text-sm text-[var(--muted)]">Chart will be added when reporting is expanded.</p>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
+        <div className="card p-5">
+          <div className="mb-4"><h2 className="text-base font-semibold text-[var(--text)]">Recent orders</h2><p className="text-sm text-[var(--muted)]">Latest sales activity</p></div>
+          {recentOrders.length === 0 ? <div className="py-8 text-center text-sm text-[var(--muted)] border border-dashed border-[var(--border)] rounded-xl bg-[#fcfcfa]">No orders yet. Sales will show up here.</div> : (
+            <div className="space-y-3">{recentOrders.map((o) => (<div key={o._id} className="flex items-center justify-between gap-3 py-2 border-b border-[var(--border)] last:border-b-0 last:pb-0"><div className="min-w-0"><p className="text-sm font-medium text-[var(--text)] truncate">{o.customerName || 'Guest'}</p><p className="text-xs text-[var(--muted)]">{o.orderNumber} · {formatDate(o.orderDate)}</p></div><p className="text-sm font-medium text-[var(--text)] flex-shrink-0">{formatINRPaise(o.totalPaise)}</p></div>))}</div>
+          )}
         </div>
-        <div className="h-44 flex items-center justify-center border border-dashed border-[var(--border)] rounded-xl bg-[#fcfcfa] text-sm text-[var(--muted)]">
-          Sales chart coming soon.
+        <div className="card p-5">
+          <div className="mb-4"><h2 className="text-base font-semibold text-[var(--text)]">Recent purchases</h2><p className="text-sm text-[var(--muted)]">Latest inventory buys</p></div>
+          {recentPurchases.length === 0 ? <div className="py-8 text-center text-sm text-[var(--muted)] border border-dashed border-[var(--border)] rounded-xl bg-[#fcfcfa]">No purchases yet. Supplier purchases will show up here.</div> : (
+            <div className="space-y-3">{recentPurchases.map((p) => (<div key={p._id} className="flex items-center justify-between gap-3 py-2 border-b border-[var(--border)] last:border-b-0 last:pb-0"><div className="min-w-0"><p className="text-sm font-medium text-[var(--text)] truncate">{p.supplierName}</p><p className="text-xs text-[var(--muted)]">{p.purchaseNumber} · {formatDate(p.purchaseDate)}</p></div><p className="text-sm font-medium text-[var(--text)] flex-shrink-0">{formatINRPaise(p.totalAmountPaise)}</p></div>))}</div>
+          )}
         </div>
       </div>
     </div>

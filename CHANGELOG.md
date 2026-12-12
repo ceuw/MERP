@@ -26,13 +26,22 @@ and this project aims to follow [Semantic Versioning](https://semver.org/) when 
   - `Purchase` model/API with line items, paise totals, payment tracking, and purchase number generation.
   - Purchase creation applies inventory stock increments and updates latest product purchase cost (transaction when supported).
   - Mobile-first Suppliers and Purchases screens, including purchase recording modal and recent purchases on dashboard.
+- Customers & Orders MVP:
+  - `Customer` model and CRUD API.
+  - `Order` model/API with cost/price snapshots, paise totals, channel, status/payment tracking, and `stockDeducted` flag.
+  - Order creation deducts stock safely (oversell guard) and computes totals on backend.
+  - Cancelled/Returned orders restore stock once; cancelled/returned orders cannot be reopened in MVP.
+  - Mobile-first Customers and Orders screens with create/detail/update flows.
+- Dashboard summary MVP:
+  - Backend `/api/dashboard/summary` endpoint (sales, orders, products, low stock, gross profit, receivables/payables, recent records).
+  - Dashboard UI wired to real backend summary.
 
 ### Changed
 - Updated `AGENTS.md` and `PLAN.md` to explicitly prioritize a mobile-first UI for phone usage.
 - Replaced server dev script from `nodemon` to `node --watch`.
 
 ### Notes
-- Remaining ERP modules (customers, orders/sales, expenses, reports) are scaffolded but not yet implemented.
+- Remaining modules: expenses, richer reports/CSV exports, deeper dashboard/reporting, and test/polish pass.
 - Product images are URL-based for now (no file upload yet).
-- Purchase stock updates use Mongo transactions when available; standalone Mongo falls back to non-transactional updates.
+- Stock-affecting operations use Mongo transactions when available; standalone Mongo falls back to non-transactional updates.
 - No automated tests are configured yet beyond placeholder script.

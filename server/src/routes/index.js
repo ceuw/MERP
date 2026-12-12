@@ -3,6 +3,9 @@ import authRoutes from './authRoutes.js';
 import productRoutes from './productRoutes.js';
 import supplierRoutes from './supplierRoutes.js';
 import purchaseRoutes from './purchaseRoutes.js';
+import customerRoutes from './customerRoutes.js';
+import orderRoutes from './orderRoutes.js';
+import dashboardRoutes from './dashboardRoutes.js';
 
 const router = Router();
 
@@ -11,8 +14,11 @@ router.get('/health', (req, res) => {
 });
 
 router.use('/auth', authRoutes);
+router.use('/dashboard', dashboardRoutes);
 router.use('/products', productRoutes);
 router.use('/suppliers', supplierRoutes);
 router.use('/purchases', purchaseRoutes);
+router.use('/customers', customerRoutes);
+router.use('/orders', orderRoutes);
 
 export default router;

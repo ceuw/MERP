@@ -6,18 +6,21 @@ The system is being built to help the owners manage inventory, purchases, suppli
 
 ## Current Status
 
-This repository contains the initial ERP foundation and the first working business modules:
+This repository contains the initial ERP foundation and working core business modules:
 
 - MERN project structure (`client/` + `server/`)
 - Express API with MongoDB/Mongoose connection
 - JWT authentication (login, protected routes, profile update)
 - Initial owner account seeding on first server start
 - Mobile-first React UI shell with bottom navigation on phones and sidebar on desktop
-- **Inventory module (MVP)**: product CRUD + mobile-first inventory screen (search/filter, add/edit/archive, stock/value summary)
-- **Suppliers module (MVP)**: supplier directory CRUD + mobile-first screen
-- **Purchases module (MVP)**: record supplier purchases with line items, payment status/method, and automatic stock updates
+- **Inventory (MVP)**: product CRUD + mobile-first inventory screen (search/filter, add/edit/archive, stock/value summary)
+- **Suppliers (MVP)**: supplier directory CRUD
+- **Purchases (MVP)**: record supplier purchases with line items, payment status/method, and automatic stock updates
+- **Customers (MVP)**: customer directory CRUD (guest sales still supported)
+- **Orders/Sales (MVP)**: create orders with backend totals, cost snapshots, stock deduction, status/payment updates, cancel/return stock restoration
+- **Dashboard (MVP)**: backend summary for sales/orders/products/low stock/gross profit/payables + recent orders/purchases
 
-Remaining modules (customers, orders/sales, expenses, reports) are scaffolded in navigation and planned next.
+Remaining modules (expenses, richer reports/CSV, UI polish/testing) are planned next.
 
 ## Tech Stack
 
@@ -187,10 +190,26 @@ Base URL: `/api`
 - `GET /api/purchases/:id` - purchase details
 - `PATCH /api/purchases/:id` - update payment/notes
 
+### Customers
+- `GET /api/customers` - list/search customers
+- `POST /api/customers` - create customer
+- `GET /api/customers/:id` - customer details + recent orders/stats
+- `PATCH /api/customers/:id` - update customer
+
+### Orders / Sales
+- `GET /api/orders/meta` - statuses/channels/payment options
+- `GET /api/orders` - list orders
+- `POST /api/orders` - create order (backend totals, stock deduction, cost snapshot)
+- `GET /api/orders/:id` - order details
+- `PATCH /api/orders/:id` - update status/payment/notes (cancel/return restores stock)
+
+### Dashboard
+- `GET /api/dashboard/summary` - business summary + recent orders/purchases
+
 ### System
 - `GET /api/health` - API health status
 
-Planned next modules (per roadmap): customers, orders/sales, expenses, dashboard metrics, reports.
+Planned next modules (per roadmap): expenses, richer reports/CSV exports, more UI polish/tests.
 
 ## Design Notes
 

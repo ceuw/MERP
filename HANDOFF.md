@@ -2,10 +2,10 @@
 
 ## Current Status
 
-**Phase:** 5 (Suppliers & Purchasing) MVP slice complete  
+**Phase:** 6 (Customers & Sales/Orders) MVP slice complete + dashboard summary wired  
 **Date:** 2026-04-04
 
-The repository has a working MERN foundation with authentication and a mobile-first UI shell. Inventory, Suppliers, and Purchases are implemented as usable MVP slices.
+The repository has a working MERN foundation with authentication and a mobile-first UI shell. Core modules (Inventory, Suppliers, Purchases, Customers, Orders) are implemented as usable MVP slices. Dashboard now shows real backend-calculated sales/order/profit summary.
 
 ## What Was Completed
 
@@ -75,6 +75,18 @@ The repository has a working MERN foundation with authentication and a mobile-fi
 - Purchase creation computes totals on backend, generates purchase number, applies stock increments (`$inc`) and updates product purchase cost; uses Mongo transaction when supported with a fallback for standalone Mongo.
 - Added mobile-first Suppliers and Purchases screens (supplier modal, purchase recording modal with line items, recent purchases on dashboard).
 
+### Customers & Orders (Phase 6 - MVP slice)
+- Added `Customer` model + CRUD API (`/api/customers`).
+- Added `Order` model with line-item cost/price snapshots, paise totals, channel, order/payment statuses, and `stockDeducted` flag.
+- Added order APIs (`/api/orders`): list/get/meta/create/update.
+- Order creation computes totals on backend, snapshots product cost at sale time, prevents overselling with conditional stock deduction, and uses transaction when supported.
+- Order status update supports Cancelled/Returned with one-time stock restoration; cancelled/returned orders cannot be reopened in MVP.
+- Added mobile-first Customers and Orders screens (create order modal, order detail/status/payment update modal).
+
+### Dashboard (MVP)
+- Added `/api/dashboard/summary` (backend-authoritative): sales, orders, products, low stock, gross profit (revenue minus COGS), receivables/payables, recent orders/purchases.
+- Dashboard UI wired to real summary data.
+
 ## Verified
 
 - `server`: `node --check` passed for key entry files.
@@ -82,14 +94,14 @@ The repository has a working MERN foundation with authentication and a mobile-fi
 
 ## Not Implemented Yet (Next Phases)
 
-- Inventory enhancements: image upload (currently URL-only), pagination UI, bulk actions, product detail view
-- Purchase enhancements: edit/cancel purchase with safe stock reversal, supplier purchase history view, attachments
-- Customers + sales/orders module (Phase 6)
-- Dashboard real sales/expense/profit metrics (Phase 3/8)
 - Expenses module (Phase 7)
 - Reports/finance calculations + CSV export (Phase 8)
-- UI polish pass beyond foundation (Phase 9)
-- Automated tests for critical workflows (Phase 9)
+- Dashboard charts/date-range filtering and expense/profit refinement (include operating expenses in net profit)
+- Inventory enhancements: image upload (URL-only now), pagination UI, product detail view
+- Purchase enhancements: cancel/reversal with safe stock rollback, supplier history UI
+- Order enhancements: edit line items before fulfillment (needs stock reconciliation), returns as separate records, invoice/print view
+- UI polish pass (skeletons, better empty/loading/error states, desktop table views)
+- Automated tests for critical workflows (auth, stock deduction/restoration, totals)
 
 ## Known Issues / Notes
 
@@ -110,12 +122,8 @@ The repository has a working MERN foundation with authentication and a mobile-fi
 
 ## Next Recommended Steps
 
-1. **Phase 6 (Customers + Sales/Orders):**
-   - Create `Customer` and `Order` models (line items with price/cost snapshots, paise totals, channel, order/payment status).
-   - Implement order creation with backend total calculation and stock deduction (prevent overselling/double deduction).
-   - Support order status updates, cancellations/returns with stock restoration rules.
-   - Build mobile-first Customers and Orders screens.
-2. **Add purchase cancel/reversal flow** (safe stock rollback) before scaling usage.
-3. **Add image upload support** for product photos from phone.
-4. **Add basic automated tests** for product/purchase/order stock logic.
-5. **Wire dashboard metrics** incrementally as sales/expenses modules land.
+1. **Phase 7 (Expenses):** expense model/API + mobile-first expense screen (category/date filters, totals).
+2. **Phase 8 (Reports):** backend report endpoints (sales by date/channel, best sellers, inventory valuation, expenses by category, profit overview) + CSV export.
+3. **Dashboard refinement:** date-range filter, include operating expenses for net profit, add simple chart.
+4. **Safety hardening:** purchase cancel/reversal flow, tests for oversell/cancel/return/partial payments.
+5. **UI polish:** pagination, better forms/validation, desktop-friendly table views where useful.

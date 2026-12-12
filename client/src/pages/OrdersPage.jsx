@@ -50,6 +50,7 @@ function CreateOrderModal({ open, onClose, onSaved }) {
   const [customer, setCustomer] = useState('');
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
+  const [customerAddress, setCustomerAddress] = useState('');
   const [channel, setChannel] = useState('Instagram');
   const [orderDate, setOrderDate] = useState(toDateInputValue(new Date()));
   const [status, setStatus] = useState('Confirmed');
@@ -65,7 +66,7 @@ function CreateOrderModal({ open, onClose, onSaved }) {
 
   useEffect(() => {
     if (!open) return;
-    setError(''); setCustomer(''); setCustomerName(''); setCustomerPhone(''); setChannel('Instagram');
+    setError(''); setCustomer(''); setCustomerName(''); setCustomerPhone(''); setCustomerAddress(''); setChannel('Instagram');
     setOrderDate(toDateInputValue(new Date())); setStatus('Confirmed'); setPaymentMethod('upi');
     setDiscountRupees('0'); setShippingRupees('0'); setAmountPaidRupees(''); setNotes('');
     setItems([]); setDraftProduct(''); setDraftQty('1'); setDraftPrice('');
@@ -91,8 +92,22 @@ function CreateOrderModal({ open, onClose, onSaved }) {
   };
   const onCustomerChange = (id) => {
     setCustomer(id);
+    if (id === '__online__') {
+      setCustomerName('');
+      setCustomerPhone('');
+      setCustomerAddress('');
+      return;
+    }
     const c = customers.find((x) => x._id === id);
-    if (c) { setCustomerName(c.name); setCustomerPhone(c.phone || ''); }
+    if (c) {
+      setCustomerName(c.name);
+      setCustomerPhone(c.phone || '');
+      setCustomerAddress(c.address || '');
+    } else {
+      setCustomerName('');
+      setCustomerPhone('');
+      setCustomerAddress('');
+    }
   };
 
   const addItem = () => {
@@ -132,9 +147,10 @@ function CreateOrderModal({ open, onClose, onSaved }) {
     setSaving(true);
     try {
       await api.post('/orders', {
-        customer: customer || undefined,
-        customerName: customerName.trim() || undefined,
+        customer: customer && customer !== '__online__' ? customer : undefined,
+        customerName: customerName.trim() || (customer === '__online__' ? 'Online customer' : undefined),
         customerPhone: customerPhone.trim() || undefined,
+        customerAddress: customerAddress.trim() || undefined,
         channel, orderDate, status, paymentMethod,
         discountPaise, shippingPaise, amountPaidPaise,
         notes: notes.trim(),
@@ -161,6 +177,7 @@ function CreateOrderModal({ open, onClose, onSaved }) {
                 <Field label="Customer (optional)">
                   <select className="input" value={customer} onChange={(e) => onCustomerChange(e.target.value)}>
                     <option value="">Guest / walk-in</option>
+                    <option value="__online__">Online customer</option>
                     {customers.filter(c => !c.isArchived).map((c) => <option key={c._id} value={c._id}>{c.name}{c.phone ? ` (${c.phone})` : ''}</option>)}
                   </select>
                 </Field>
@@ -171,9 +188,14 @@ function CreateOrderModal({ open, onClose, onSaved }) {
                 </Field>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Field label="Customer name"><input className="input" value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Guest customer name" /></Field>
+                <Field label="Customer name"><input className="input" value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder={customer === '__online__' ? 'Online customer name' : 'Guest customer name'} /></Field>
                 <Field label="Phone"><input className="input" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} placeholder="Phone" /></Field>
               </div>
+              {customer === '__online__' && (
+                <Field label="Address">
+                  <textarea className="input min-h-[80px] py-3" value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} placeholder="Delivery address" />
+                </Field>
+              )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Field label="Order date"><input type="date" className="input" value={orderDate} onChange={(e) => setOrderDate(e.target.value)} /></Field>
                 <Field label="Order status">

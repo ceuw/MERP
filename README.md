@@ -191,6 +191,7 @@ Base URL: `/api`
 - `POST /api/purchases` - create purchase (computes totals, updates stock)
 - `GET /api/purchases/:id` - purchase details
 - `PATCH /api/purchases/:id` - update payment/notes
+- `POST /api/purchases/:id/cancel` - cancel purchase and reverse stock (safe guard)
 
 ### Customers
 - `GET /api/customers` - list/search customers

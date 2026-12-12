@@ -60,6 +60,7 @@ export const getDashboardSummary = asyncHandler(async (req, res) => {
   ]);
 
   const [purchaseAgg] = await Purchase.aggregate([
+    { $match: { status: { $ne: 'Cancelled' } } },
     {
       $group: {
         _id: null,

@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 
 export const PURCHASE_PAYMENT_STATUSES = ['unpaid', 'partial', 'paid'];
 export const PAYMENT_METHODS = ['cash', 'upi', 'bank_transfer', 'card', 'other'];
+export const PURCHASE_STATUSES = ['Recorded', 'Cancelled'];
 
 const purchaseItemSchema = new mongoose.Schema(
   {
@@ -82,6 +83,7 @@ const purchaseSchema = new mongoose.Schema(
       default: 'cash',
     },
     notes: { type: String, trim: true, maxlength: 1000, default: '' },
+    status: { type: String, enum: PURCHASE_STATUSES, default: 'Recorded' },
     stockApplied: { type: Boolean, default: false }, // prevents double inventory updates
   },
   { timestamps: true }

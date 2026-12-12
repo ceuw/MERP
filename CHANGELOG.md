@@ -39,6 +39,9 @@ and this project aims to follow [Semantic Versioning](https://semver.org/) when 
   - `Expense` model + CRUD API with category/date filters and totals.
   - Mobile-first Expenses screen (add/edit/delete).
   - Dashboard wired for operating expenses and net operating profit.
+- Purchase safety hardening:
+  - Purchase cancel endpoint/UI with stock reversal guard (prevents negative stock / double reversal).
+  - Cancelled purchases excluded from dashboard payables.
 - Reports MVP:
   - Report endpoints for profit overview, sales by date/channel, best sellers, inventory valuation, and expenses by category.
   - CSV export (`format=csv`) for report endpoints.

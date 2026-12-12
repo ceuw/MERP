@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { Purchase, PURCHASE_PAYMENT_STATUSES, PAYMENT_METHODS } from '../models/Purchase.js';
+import { Purchase, PURCHASE_PAYMENT_STATUSES, PAYMENT_METHODS, PURCHASE_STATUSES } from '../models/Purchase.js';
 import { Product } from '../models/Product.js';
 import { Supplier } from '../models/Supplier.js';
 import { ApiError } from '../utils/ApiError.js';
@@ -164,6 +164,7 @@ export const createPurchase = asyncHandler(async (req, res) => {
           paymentStatus,
           paymentMethod,
           notes: String(body.notes || '').trim(),
+          status: 'Recorded',
           stockApplied: true,
         },
       ],
@@ -197,6 +198,7 @@ export const createPurchase = asyncHandler(async (req, res) => {
 export const updatePurchasePayment = asyncHandler(async (req, res) => {
   const purchase = await Purchase.findById(req.params.id);
   if (!purchase) throw new ApiError(404, 'Purchase not found');
+  if (purchase.status === 'Cancelled') throw new ApiError(400, 'Cancelled purchases cannot be updated');
 
   if (Object.prototype.hasOwnProperty.call(req.body || {}, 'amountPaidPaise')) {
     const amountPaidPaise = parsePaise(req.body.amountPaidPaise, 'Amount paid');
@@ -221,9 +223,40 @@ export const updatePurchasePayment = asyncHandler(async (req, res) => {
   res.json({ purchase });
 });
 
+export const cancelPurchase = asyncHandler(async (req, res) => {
+  const purchase = await Purchase.findById(req.params.id);
+  if (!purchase) throw new ApiError(404, 'Purchase not found');
+  if (purchase.status === 'Cancelled') return res.json({ purchase, message: 'Purchase already cancelled' });
+
+  await withOptionalTransaction(async (session) => {
+    // reverse stock only if it was applied
+    if (purchase.stockApplied) {
+      for (const item of purchase.items) {
+        const opts = session ? { session } : undefined;
+        // eslint-disable-next-line no-await-in-loop
+        const product = await Product.findById(item.product, null, opts);
+        if (!product) {
+          throw new ApiError(400, `Product "${item.productName}" not found; cannot safely reverse stock`);
+        }
+        if (product.stockQuantity < item.quantity) {
+          throw new ApiError(400, `Cannot cancel purchase: "${product.name}" stock would go negative. Adjust stock/orders first.`);
+        }
+        // eslint-disable-next-line no-await-in-loop
+        await Product.findByIdAndUpdate(item.product, { $inc: { stockQuantity: -item.quantity } }, opts);
+      }
+    }
+    purchase.status = 'Cancelled';
+    purchase.stockApplied = false;
+    await purchase.save(session ? { session } : undefined);
+  });
+
+  res.json({ purchase, message: 'Purchase cancelled and stock reversed' });
+});
+
 export const getPurchaseMeta = asyncHandler(async (req, res) => {
   res.json({
     paymentStatuses: PURCHASE_PAYMENT_STATUSES,
     paymentMethods: PAYMENT_METHODS,
+    statuses: PURCHASE_STATUSES,
   });
 });

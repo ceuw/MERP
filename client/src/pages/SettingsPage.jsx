@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import PageHeader from '../components/PageHeader.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useTheme } from '../context/ThemeContext.jsx';
 import { api } from '../api/client.js';
 
 export default function SettingsPage() {
   const { user, refreshUser } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [name, setName] = useState(user?.name || '');
   const [email, setEmail] = useState(user?.email || '');
   const [currentPassword, setCurrentPassword] = useState('');
@@ -104,12 +106,12 @@ export default function SettingsPage() {
           </div>
 
           {message && (
-            <div className="rounded-xl border border-[#d7eadf] bg-[#f3faf6] px-4 py-3 text-sm text-[#2f7a52]">
+            <div className="rounded-xl border border-[#d7eadf] bg-[#f3faf6] px-4 py-3 text-sm text-[var(--success)]">
               {message}
             </div>
           )}
           {error && (
-            <div className="rounded-xl border border-[#f1d6d6] bg-[#fff7f7] px-4 py-3 text-sm text-[#b83a3a]">
+            <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-4 py-3 text-sm text-[var(--danger)]">
               {error}
             </div>
           )}
@@ -120,6 +122,20 @@ export default function SettingsPage() {
             </button>
           </div>
         </form>
+      </div>
+
+      <div className="card p-5 sm:p-6 max-w-2xl mt-4">
+        <h2 className="text-base font-semibold text-[var(--text)]">Appearance</h2>
+        <p className="mt-1 text-sm text-[var(--muted)]">Choose how the ERP looks on this device.</p>
+        <div className="mt-4 flex items-center justify-between gap-4">
+          <div>
+            <p className="text-sm font-medium text-[var(--text)]">Theme</p>
+            <p className="text-xs text-[var(--muted)]">{theme === 'dark' ? 'Dark mode' : 'Light mode'}</p>
+          </div>
+          <button type="button" className="btn btn-secondary" onClick={toggleTheme}>
+            {theme === 'dark' ? 'Switch to light' : 'Switch to dark'}
+          </button>
+        </div>
       </div>
 
       <div className="card p-5 sm:p-6 max-w-2xl mt-4">

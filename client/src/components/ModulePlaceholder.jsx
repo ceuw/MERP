@@ -13,7 +13,7 @@ export default function ModulePlaceholder({ title, subtitle, icon: Icon, nextSte
         }
         action={
           Icon ? (
-            <div className="w-12 h-12 rounded-2xl bg-[#f6f6f4] border border-[var(--border)] flex items-center justify-center text-[var(--muted)]">
+            <div className="w-12 h-12 rounded-2xl bg-[var(--surface-muted)] border border-[var(--border)] flex items-center justify-center text-[var(--muted)]">
               <Icon size={22} />
             </div>
           ) : null

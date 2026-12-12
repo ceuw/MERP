@@ -40,7 +40,7 @@ function CustomerModal({ open, onClose, onSaved, editing }) {
     <div className="fixed inset-0 z-40">
       <button className="absolute inset-0 bg-black/30" aria-label="Close" onClick={onClose} />
       <div className="absolute inset-x-0 bottom-0 md:inset-0 md:flex md:items-center md:justify-center p-0 md:p-6">
-        <div className="bg-white w-full md:max-w-lg md:rounded-2xl rounded-t-2xl border border-[var(--border)] shadow-xl max-h-[92dvh] overflow-y-auto pb-[env(safe-area-inset-bottom)]">
+        <div className="bg-[var(--surface)] w-full md:max-w-lg md:rounded-2xl rounded-t-2xl border border-[var(--border)] shadow-xl max-h-[92dvh] overflow-y-auto pb-[env(safe-area-inset-bottom)]">
           <div className="px-4 sm:px-6 py-4 border-b border-[var(--border)] flex items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-semibold">{editing ? 'Edit customer' : 'Add customer'}</h2>
@@ -54,7 +54,7 @@ function CustomerModal({ open, onClose, onSaved, editing }) {
             <div><label className="label">Email</label><input className="input" type="email" value={form.email} onChange={set('email')} /></div>
             <div><label className="label">Address</label><input className="input" value={form.address} onChange={set('address')} /></div>
             <div><label className="label">Notes</label><textarea className="input min-h-[90px] py-3" value={form.notes} onChange={set('notes')} /></div>
-            {error && <div className="rounded-xl border border-[#f1d6d6] bg-[#fff7f7] px-4 py-3 text-sm text-[#b83a3a]">{error}</div>}
+            {error && <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-4 py-3 text-sm text-[var(--danger)]">{error}</div>}
             <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">
               <button type="button" className="btn btn-secondary w-full sm:w-auto" onClick={onClose}>Cancel</button>
               <button type="submit" className="btn btn-primary w-full sm:w-auto" disabled={saving}>{saving ? 'Saving...' : 'Save customer'}</button>
@@ -91,11 +91,11 @@ export default function CustomersPage() {
       <PageHeader title="Customers" subtitle="Manage customer details and order history." action={<button className="btn btn-primary w-full sm:w-auto" onClick={() => { setEditing(null); setModalOpen(true); }}><Plus size={18} /><span>Add customer</span></button>} />
       <div className="card p-3 sm:p-4 mb-4">
         <div className="relative">
-          <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#999]" />
+          <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
           <input className="input pl-10" placeholder="Search customers..." value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
       </div>
-      {error && <div className="mb-4 rounded-xl border border-[#f1d6d6] bg-[#fff7f7] px-4 py-3 text-sm text-[#b83a3a]">{error}</div>}
+      {error && <div className="mb-4 rounded-xl border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-4 py-3 text-sm text-[var(--danger)]">{error}</div>}
       {loading ? (
         <div className="space-y-3">{[1,2,3].map(i => <div key={i} className="card p-4 animate-pulse h-24" />)}</div>
       ) : items.length === 0 ? (
@@ -107,7 +107,7 @@ export default function CustomersPage() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <div className="w-9 h-9 rounded-xl bg-[#f6f6f4] border border-[var(--border)] flex items-center justify-center text-[var(--muted)] flex-shrink-0"><User size={18} /></div>
+                    <div className="w-9 h-9 rounded-xl bg-[var(--surface-muted)] border border-[var(--border)] flex items-center justify-center text-[var(--muted)] flex-shrink-0"><User size={18} /></div>
                     <div className="min-w-0">
                       <p className="font-medium text-[var(--text)] truncate">{c.name}</p>
                       <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-[var(--muted)] mt-0.5">

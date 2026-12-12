@@ -53,22 +53,22 @@ function toForm(product) {
 
 function StockBadge({ product }) {
   if (product.status === 'archived') {
-    return <span className="inline-flex items-center px-2 py-1 rounded-md text-[11px] font-medium bg-[#f3f3f1] text-[#666]">Archived</span>;
+    return <span className="inline-flex items-center px-2 py-1 rounded-md text-[11px] font-medium bg-[var(--surface-muted)] text-[var(--muted)]">Archived</span>;
   }
   if (product.stockQuantity === 0) {
-    return <span className="inline-flex items-center px-2 py-1 rounded-md text-[11px] font-medium bg-[#fff1f1] text-[#c23d3d]">Out of stock</span>;
+    return <span className="inline-flex items-center px-2 py-1 rounded-md text-[11px] font-medium bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] text-[var(--danger)]">Out of stock</span>;
   }
   if (product.stockQuantity <= product.lowStockThreshold) {
-    return <span className="inline-flex items-center px-2 py-1 rounded-md text-[11px] font-medium bg-[#fff8e7] text-[#a0620f]">Low stock</span>;
+    return <span className="inline-flex items-center px-2 py-1 rounded-md text-[11px] font-medium bg-[color-mix(in_srgb,#d89b2b_14%,transparent)] text-[#d89b5a]">Low stock</span>;
   }
-  return <span className="inline-flex items-center px-2 py-1 rounded-md text-[11px] font-medium bg-[#eff8f2] text-[#2f7a52]">In stock</span>;
+  return <span className="inline-flex items-center px-2 py-1 rounded-md text-[11px] font-medium bg-[color-mix(in_srgb,var(--success)_12%,transparent)] text-[var(--success)]">In stock</span>;
 }
 
 function SummaryCard({ icon: Icon, label, value, tone = 'default' }) {
   const toneMap = {
-    default: 'bg-[#f7f7f5] text-[#444]',
-    warn: 'bg-[#fff8e8] text-[#a0620f]',
-    accent: 'bg-[#fbf1eb] text-[#b86a3c]',
+    default: 'bg-[var(--surface-muted)] text-[#444]',
+    warn: 'bg-[#fff8e8] text-[#d89b5a]',
+    accent: 'bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] text-[var(--accent)]',
   };
   return (
     <div className="card p-4 min-w-0">
@@ -163,8 +163,8 @@ function ProductFormModal({ open, onClose, onSaved, editing }) {
     <div className="fixed inset-0 z-40">
       <button className="absolute inset-0 bg-black/30" aria-label="Close" onClick={onClose} />
       <div className="absolute inset-x-0 bottom-0 md:inset-0 md:flex md:items-center md:justify-center p-0 md:p-6">
-        <div className="bg-white w-full md:max-w-2xl md:rounded-2xl rounded-t-2xl border border-[var(--border)] shadow-xl max-h-[92dvh] overflow-y-auto pb-[env(safe-area-inset-bottom)]">
-          <div className="sticky top-0 bg-white/95 backdrop-blur border-b border-[var(--border)] px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
+        <div className="bg-[var(--surface)] w-full md:max-w-2xl md:rounded-2xl rounded-t-2xl border border-[var(--border)] shadow-xl max-h-[92dvh] overflow-y-auto pb-[env(safe-area-inset-bottom)]">
+          <div className="sticky top-0 bg-[color-mix(in_srgb,var(--surface)_95%,transparent)] backdrop-blur border-b border-[var(--border)] px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-semibold text-[var(--text)]">
                 {editing ? 'Edit product' : 'Add product'}
@@ -173,7 +173,7 @@ function ProductFormModal({ open, onClose, onSaved, editing }) {
                 {editing ? 'Update product details and stock.' : 'Add a new item to your inventory.'}
               </p>
             </div>
-            <button onClick={onClose} className="w-10 h-10 rounded-lg hover:bg-black/5 flex items-center justify-center text-[var(--muted)]" aria-label="Close">
+            <button onClick={onClose} className="w-10 h-10 rounded-lg hover:bg-[var(--surface-muted)] flex items-center justify-center text-[var(--muted)]" aria-label="Close">
               <X size={20} />
             </button>
           </div>
@@ -242,7 +242,7 @@ function ProductFormModal({ open, onClose, onSaved, editing }) {
             )}
 
             {error && (
-              <div className="rounded-xl border border-[#f1d6d6] bg-[#fff7f7] px-4 py-3 text-sm text-[#b83a3a]">
+              <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-4 py-3 text-sm text-[var(--danger)]">
                 {error}
               </div>
             )}
@@ -355,7 +355,7 @@ export default function InventoryPage() {
       <div className="card p-3 sm:p-4 mb-4">
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#999]" />
+            <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
             <input
               className="input pl-10"
               placeholder="Search name, SKU, color..."
@@ -365,7 +365,7 @@ export default function InventoryPage() {
           </div>
           <button
             type="button"
-            className={`btn btn-secondary px-3 ${showFilters ? 'bg-[#f3f3f1]' : ''}`}
+            className={`btn btn-secondary px-3 ${showFilters ? 'bg-[var(--surface-muted)]' : ''}`}
             onClick={() => setShowFilters((v) => !v)}
             aria-label="Filters"
           >
@@ -406,7 +406,7 @@ export default function InventoryPage() {
       </div>
 
       {error && (
-        <div className="mb-4 rounded-xl border border-[#f1d6d6] bg-[#fff7f7] px-4 py-3 text-sm text-[#b83a3a]">
+        <div className="mb-4 rounded-xl border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-4 py-3 text-sm text-[var(--danger)]">
           {error}
         </div>
       )}
@@ -416,11 +416,11 @@ export default function InventoryPage() {
           {[1, 2, 3].map((i) => (
             <div key={i} className="card p-4 animate-pulse">
               <div className="flex gap-3">
-                <div className="w-16 h-16 rounded-xl bg-[#efefec]" />
+                <div className="w-16 h-16 rounded-xl bg-[var(--surface-muted)]" />
                 <div className="flex-1 space-y-2 py-1">
-                  <div className="h-4 bg-[#efefec] rounded w-2/3" />
-                  <div className="h-3 bg-[#f3f3f1] rounded w-1/3" />
-                  <div className="h-3 bg-[#f3f3f1] rounded w-1/2" />
+                  <div className="h-4 bg-[var(--surface-muted)] rounded w-2/3" />
+                  <div className="h-3 bg-[var(--surface-muted)] rounded w-1/3" />
+                  <div className="h-3 bg-[var(--surface-muted)] rounded w-1/2" />
                 </div>
               </div>
             </div>
@@ -455,7 +455,7 @@ export default function InventoryPage() {
           {items.map((product) => (
             <div key={product._id} className="card p-4">
               <div className="flex gap-3">
-                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-[#f3f3f1] border border-[var(--border)] overflow-hidden flex-shrink-0 flex items-center justify-center text-[#aaa]">
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-[var(--surface-muted)] border border-[var(--border)] overflow-hidden flex-shrink-0 flex items-center justify-center text-[var(--muted)]">
                   {product.imageUrl ? (
                     <img src={product.imageUrl} alt={product.name} className="w-full h-full object-cover" loading="lazy" />
                   ) : (

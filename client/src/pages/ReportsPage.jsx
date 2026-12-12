@@ -41,7 +41,7 @@ function Section({ title, subtitle, onDownload, children }) {
 
 function Stat({ label, value }) {
   return (
-    <div className="bg-[#f7f7f5] rounded-xl p-3">
+    <div className="bg-[var(--surface-muted)] rounded-xl p-3">
       <p className="text-[11px] uppercase tracking-wider text-[var(--muted)] font-medium">{label}</p>
       <p className="mt-1 text-lg font-semibold text-[var(--text)]">{value}</p>
     </div>
@@ -106,7 +106,7 @@ export default function ReportsPage() {
         </div>
       </div>
 
-      {error && <div className="rounded-xl border border-[#f1d6d6] bg-[#fff7f7] px-4 py-3 text-sm text-[#b83a3a]">{error}</div>}
+      {error && <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-4 py-3 text-sm text-[var(--danger)]">{error}</div>}
 
       <Section title="Profit overview" subtitle="Revenue, COGS, expenses, and net profit for the selected period." onDownload={() => downloadCsv('/reports/profit-overview', range, 'profit-overview.csv')}>
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">

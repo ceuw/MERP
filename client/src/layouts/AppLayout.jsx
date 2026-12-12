@@ -13,9 +13,12 @@ import {
   Menu,
   X,
   Store,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useTheme } from '../context/ThemeContext.jsx';
 
 const navItems = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -40,8 +43,8 @@ function NavIconLink({ to, label, icon: Icon, onClick, end }) {
       className={({ isActive }) =>
         `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors min-h-[44px] ${
           isActive
-            ? 'bg-[#1f1f1f] text-white'
-            : 'text-[#4a4a4a] hover:bg-[#f2f2ef] hover:text-[#1a1a1a]'
+            ? 'bg-[var(--primary)] text-[var(--primary-contrast)]'
+            : 'text-[var(--muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--text)]'
         }`
       }
     >
@@ -53,6 +56,7 @@ function NavIconLink({ to, label, icon: Icon, onClick, end }) {
 
 export default function AppLayout() {
   const { user, logout } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const [moreOpen, setMoreOpen] = useState(false);
@@ -72,9 +76,9 @@ export default function AppLayout() {
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       {/* Desktop sidebar */}
-      <aside className="hidden md:flex md:flex-col md:fixed md:inset-y-0 md:w-64 md:border-r md:border-[var(--border)] md:bg-white">
+      <aside className="hidden md:flex md:flex-col md:fixed md:inset-y-0 md:w-64 md:border-r md:border-[var(--border)] md:bg-[var(--surface)]">
         <div className="h-16 px-5 flex items-center gap-3 border-b border-[var(--border)]">
-          <div className="w-9 h-9 rounded-xl bg-[#1f1f1f] text-white flex items-center justify-center">
+          <div className="w-9 h-9 rounded-xl bg-[var(--primary)] text-[var(--primary-contrast)] flex items-center justify-center">
             <Store size={18} />
           </div>
           <div className="min-w-0">
@@ -102,7 +106,7 @@ export default function AppLayout() {
           </div>
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#4a4a4a] hover:bg-[#f2f2ef] min-h-[44px]"
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[var(--muted)] hover:bg-[var(--surface-muted)] min-h-[44px]"
           >
             <LogOut size={20} strokeWidth={1.8} />
             <span>Log out</span>
@@ -113,9 +117,9 @@ export default function AppLayout() {
       {/* Main area */}
       <div className="md:pl-64 flex flex-col min-h-screen">
         {/* Top bar */}
-        <header className="sticky top-0 z-20 h-14 md:h-16 bg-[rgba(246,246,244,0.9)] backdrop-blur border-b border-[var(--border)] px-4 md:px-6 flex items-center justify-between gap-3">
+        <header className="sticky top-0 z-20 h-14 md:h-16 bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] backdrop-blur border-b border-[var(--border)] px-4 md:px-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="md:hidden w-8 h-8 rounded-lg bg-[#1f1f1f] text-white flex items-center justify-center flex-shrink-0">
+            <div className="md:hidden w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-contrast)] flex items-center justify-center flex-shrink-0">
               <Store size={16} />
             </div>
             <div className="min-w-0 md:hidden">
@@ -127,14 +131,24 @@ export default function AppLayout() {
               </p>
             </div>
           </div>
-          <button
-            onClick={handleLogout}
-            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg text-[var(--muted)] hover:bg-black/5"
-            aria-label="Log out"
-            title="Log out"
-          >
-            <LogOut size={20} />
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              onClick={toggleTheme}
+              className="inline-flex items-center justify-center w-11 h-11 rounded-lg text-[var(--muted)] hover:bg-[var(--surface-muted)]"
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={isDark ? 'Light mode' : 'Dark mode'}
+            >
+              {isDark ? <Sun size={20} /> : <Moon size={20} />}
+            </button>
+            <button
+              onClick={handleLogout}
+              className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg text-[var(--muted)] hover:bg-[var(--surface-muted)]"
+              aria-label="Log out"
+              title="Log out"
+            >
+              <LogOut size={20} />
+            </button>
+          </div>
         </header>
 
         {/* Page content */}
@@ -146,7 +160,7 @@ export default function AppLayout() {
       </div>
 
       {/* Mobile bottom nav */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-[var(--border)] px-2 pb-[env(safe-area-inset-bottom)]">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[color-mix(in_srgb,var(--surface)_94%,transparent)] backdrop-blur border-t border-[var(--border)] px-2 pb-[env(safe-area-inset-bottom)]">
         <div className="grid grid-cols-4 gap-1 py-1.5">
           {primaryItems.map((item) => {
             const Icon = item.icon;
@@ -157,7 +171,7 @@ export default function AppLayout() {
                 end={item.to === '/'}
                 className={({ isActive }) =>
                   `flex flex-col items-center justify-center gap-1 py-2 rounded-xl min-h-[56px] text-[11px] font-medium transition-colors ${
-                    isActive ? 'text-[#1f1f1f] bg-[#f3f3f1]' : 'text-[#777]'
+                    isActive ? 'text-[var(--text)] bg-[var(--surface-muted)]' : 'text-[var(--muted)]'
                   }`
                 }
               >
@@ -175,8 +189,8 @@ export default function AppLayout() {
             onClick={() => setMoreOpen((v) => !v)}
             className={`flex flex-col items-center justify-center gap-1 py-2 rounded-xl min-h-[56px] text-[11px] font-medium transition-colors ${
               moreOpen || moreItems.some((i) => location.pathname === i.to)
-                ? 'text-[#1f1f1f] bg-[#f3f3f1]'
-                : 'text-[#777]'
+                ? 'text-[var(--text)] bg-[var(--surface-muted)]'
+                : 'text-[var(--muted)]'
             }`}
             aria-label="More"
           >
@@ -190,11 +204,11 @@ export default function AppLayout() {
       {moreOpen && (
         <div className="md:hidden fixed inset-0 z-40">
           <button
-            className="absolute inset-0 bg-black/20"
+            className="absolute inset-0 bg-black/30"
             aria-label="Close menu"
             onClick={() => setMoreOpen(false)}
           />
-          <div className="absolute left-3 right-3 bottom-[calc(76px+env(safe-area-inset-bottom))] bg-white border border-[var(--border)] rounded-2xl shadow-lg p-3 max-h-[70vh] overflow-y-auto">
+          <div className="absolute left-3 right-3 bottom-[calc(76px+env(safe-area-inset-bottom))] bg-[var(--surface)] border border-[var(--border)] rounded-2xl shadow-lg p-3 max-h-[70vh] overflow-y-auto">
             <p className="px-3 pt-2 pb-3 text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
               More
             </p>
@@ -208,7 +222,7 @@ export default function AppLayout() {
                     to={item.to}
                     onClick={() => setMoreOpen(false)}
                     className={`flex items-center gap-3 px-3 py-3 rounded-xl min-h-[48px] text-sm font-medium ${
-                      active ? 'bg-[#1f1f1f] text-white' : 'text-[#3f3f3f] hover:bg-[#f6f6f4]'
+                      active ? 'bg-[var(--primary)] text-[var(--primary-contrast)]' : 'text-[var(--text)] hover:bg-[var(--surface-muted)]'
                     }`}
                   >
                     <Icon size={20} strokeWidth={1.8} />

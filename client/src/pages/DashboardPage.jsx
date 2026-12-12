@@ -7,7 +7,7 @@ import { formatINRPaise } from '../utils/money.js';
 import { formatDate, toDateInputValue } from '../utils/date.js';
 
 function StatCard({ icon: Icon, label, value, note, tone = 'default' }) {
-  const toneStyles = { default: 'bg-[#f7f7f5] text-[#3f3f3f]', accent: 'bg-[#fbf1eb] text-[#b86a3c]', warn: 'bg-[#fff8e8] text-[#a06a12]' };
+  const toneStyles = { default: 'bg-[var(--surface-muted)] text-[var(--text)]', accent: 'bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] text-[var(--accent)]', warn: 'bg-[#fff8e8] text-[#a06a12]' };
   return (
     <div className="card p-4">
       <div className="flex items-start justify-between gap-3">
@@ -87,7 +87,7 @@ export default function DashboardPage() {
           <p className="text-sm text-[var(--muted)]">Revenue by day for the selected period.</p>
         </div>
         {chartData.length === 0 ? (
-          <div className="h-48 flex items-center justify-center border border-dashed border-[var(--border)] rounded-xl bg-[#fcfcfa] text-sm text-[var(--muted)]">
+          <div className="h-48 flex items-center justify-center border border-dashed border-[var(--border)] rounded-xl bg-[var(--surface-muted)] text-sm text-[var(--muted)]">
             No sales data for this period.
           </div>
         ) : (
@@ -100,10 +100,14 @@ export default function DashboardPage() {
                     <stop offset="95%" stopColor="#c97a4a" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#ececea" vertical={false} />
-                <XAxis dataKey="date" tick={{ fontSize: 12, fill: '#777' }} tickLine={false} axisLine={false} />
-                <YAxis tick={{ fontSize: 12, fill: '#777' }} tickLine={false} axisLine={false} width={50} />
-                <Tooltip formatter={(value) => [`₹${Number(value).toLocaleString('en-IN')}`, 'Sales']} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                <XAxis dataKey="date" tick={{ fontSize: 12, fill: 'var(--muted)' }} tickLine={false} axisLine={false} />
+                <YAxis tick={{ fontSize: 12, fill: 'var(--muted)' }} tickLine={false} axisLine={false} width={50} />
+                <Tooltip
+                  formatter={(value) => [`₹${Number(value).toLocaleString('en-IN')}`, 'Sales']}
+                  contentStyle={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '10px', color: 'var(--text)' }}
+                  labelStyle={{ color: 'var(--muted)' }}
+                />
                 <Area type="monotone" dataKey="sales" stroke="#c97a4a" strokeWidth={2} fill="url(#salesFill)" />
               </AreaChart>
             </ResponsiveContainer>
@@ -114,13 +118,13 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
         <div className="card p-5">
           <div className="mb-4"><h2 className="text-base font-semibold text-[var(--text)]">Recent orders</h2><p className="text-sm text-[var(--muted)]">Latest sales activity</p></div>
-          {recentOrders.length === 0 ? <div className="py-8 text-center text-sm text-[var(--muted)] border border-dashed border-[var(--border)] rounded-xl bg-[#fcfcfa]">No orders yet. Sales will show up here.</div> : (
+          {recentOrders.length === 0 ? <div className="py-8 text-center text-sm text-[var(--muted)] border border-dashed border-[var(--border)] rounded-xl bg-[var(--surface-muted)]">No orders yet. Sales will show up here.</div> : (
             <div className="space-y-3">{recentOrders.map((o) => (<div key={o._id} className="flex items-center justify-between gap-3 py-2 border-b border-[var(--border)] last:border-b-0 last:pb-0"><div className="min-w-0"><p className="text-sm font-medium text-[var(--text)] truncate">{o.customerName || 'Guest'}</p><p className="text-xs text-[var(--muted)]">{o.orderNumber} · {formatDate(o.orderDate)}</p></div><p className="text-sm font-medium text-[var(--text)] flex-shrink-0">{formatINRPaise(o.totalPaise)}</p></div>))}</div>
           )}
         </div>
         <div className="card p-5">
           <div className="mb-4"><h2 className="text-base font-semibold text-[var(--text)]">Recent purchases</h2><p className="text-sm text-[var(--muted)]">Latest inventory buys</p></div>
-          {recentPurchases.length === 0 ? <div className="py-8 text-center text-sm text-[var(--muted)] border border-dashed border-[var(--border)] rounded-xl bg-[#fcfcfa]">No purchases yet. Supplier purchases will show up here.</div> : (
+          {recentPurchases.length === 0 ? <div className="py-8 text-center text-sm text-[var(--muted)] border border-dashed border-[var(--border)] rounded-xl bg-[var(--surface-muted)]">No purchases yet. Supplier purchases will show up here.</div> : (
             <div className="space-y-3">{recentPurchases.map((p) => (<div key={p._id} className="flex items-center justify-between gap-3 py-2 border-b border-[var(--border)] last:border-b-0 last:pb-0"><div className="min-w-0"><p className="text-sm font-medium text-[var(--text)] truncate">{p.supplierName}</p><p className="text-xs text-[var(--muted)]">{p.purchaseNumber} · {formatDate(p.purchaseDate)}</p></div><p className="text-sm font-medium text-[var(--text)] flex-shrink-0">{formatINRPaise(p.totalAmountPaise)}</p></div>))}</div>
           )}
         </div>

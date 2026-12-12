@@ -51,7 +51,7 @@ function ExpenseModal({ open, onClose, onSaved, editing }) {
     <div className="fixed inset-0 z-40">
       <button className="absolute inset-0 bg-black/30" aria-label="Close" onClick={onClose} />
       <div className="absolute inset-x-0 bottom-0 md:inset-0 md:flex md:items-center md:justify-center p-0 md:p-6">
-        <div className="bg-white w-full md:max-w-lg md:rounded-2xl rounded-t-2xl border border-[var(--border)] shadow-xl max-h-[92dvh] overflow-y-auto pb-[env(safe-area-inset-bottom)]">
+        <div className="bg-[var(--surface)] w-full md:max-w-lg md:rounded-2xl rounded-t-2xl border border-[var(--border)] shadow-xl max-h-[92dvh] overflow-y-auto pb-[env(safe-area-inset-bottom)]">
           <div className="px-4 sm:px-6 py-4 border-b border-[var(--border)] flex items-center justify-between gap-3">
             <div><h2 className="text-lg font-semibold">{editing ? 'Edit expense' : 'Add expense'}</h2><p className="text-sm text-[var(--muted)]">Track a business operating expense.</p></div>
             <button onClick={onClose} className="btn btn-ghost px-3">Close</button>
@@ -68,7 +68,7 @@ function ExpenseModal({ open, onClose, onSaved, editing }) {
             </div>
             <div><label className="label">Description</label><textarea className="input min-h-[84px] py-3" value={form.description} onChange={set('description')} /></div>
             <div><label className="label">Receipt URL (optional)</label><input className="input" value={form.receiptUrl} onChange={set('receiptUrl')} placeholder="https://..." /></div>
-            {error && <div className="rounded-xl border border-[#f1d6d6] bg-[#fff7f7] px-4 py-3 text-sm text-[#b83a3a]">{error}</div>}
+            {error && <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-4 py-3 text-sm text-[var(--danger)]">{error}</div>}
             <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">
               <button type="button" className="btn btn-secondary w-full sm:w-auto" onClick={onClose}>Cancel</button>
               <button type="submit" className="btn btn-primary w-full sm:w-auto" disabled={saving}>{saving ? 'Saving...' : 'Save expense'}</button>
@@ -121,12 +121,12 @@ export default function ExpensesPage() {
           <p className="text-xs font-medium uppercase tracking-wider text-[var(--muted)]">Total (filtered)</p>
           <p className="mt-1 text-2xl font-semibold tracking-tight">{formatINRPaise(totalAmountPaise)}</p>
         </div>
-        <div className="w-10 h-10 rounded-xl bg-[#fbf1eb] text-[#b86a3c] flex items-center justify-center"><Receipt size={20} /></div>
+        <div className="w-10 h-10 rounded-xl bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] text-[var(--accent)] flex items-center justify-center"><Receipt size={20} /></div>
       </div>
 
       <div className="card p-3 sm:p-4 mb-4 space-y-3">
         <div className="relative">
-          <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#999]" />
+          <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
           <input className="input pl-10" placeholder="Search expenses..." value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <select className="input" value={category} onChange={(e) => setCategory(e.target.value)}>
@@ -135,7 +135,7 @@ export default function ExpensesPage() {
         </select>
       </div>
 
-      {error && <div className="mb-4 rounded-xl border border-[#f1d6d6] bg-[#fff7f7] px-4 py-3 text-sm text-[#b83a3a]">{error}</div>}
+      {error && <div className="mb-4 rounded-xl border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-4 py-3 text-sm text-[var(--danger)]">{error}</div>}
 
       {loading ? (
         <div className="space-y-3">{[1,2,3].map(i => <div key={i} className="card p-4 animate-pulse h-24" />)}</div>
@@ -149,7 +149,7 @@ export default function ExpensesPage() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <p className="font-medium text-[var(--text)] truncate">{e.title}</p>
-                    <span className="inline-flex items-center px-2 py-1 rounded-md text-[11px] font-medium bg-[#f3f3f1] text-[#666]">{e.category}</span>
+                    <span className="inline-flex items-center px-2 py-1 rounded-md text-[11px] font-medium bg-[var(--surface-muted)] text-[var(--muted)]">{e.category}</span>
                   </div>
                   <p className="text-xs text-[var(--muted)] mt-1">{formatDate(e.date)} · {e.paymentMethod.replace('_', ' ')}</p>
                   {e.description && <p className="text-sm text-[var(--muted)] mt-2 line-clamp-2">{e.description}</p>}

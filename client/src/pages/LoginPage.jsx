@@ -36,7 +36,7 @@ export default function LoginPage() {
     <div className="min-h-screen bg-[var(--bg)] px-4 py-8 flex items-center justify-center">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 w-14 h-14 rounded-2xl bg-[#1f1f1f] text-white flex items-center justify-center">
+          <div className="mx-auto mb-4 w-14 h-14 rounded-2xl bg-[var(--primary)] text-[var(--primary-contrast)] flex items-center justify-center">
             <Store size={26} />
           </div>
           <p className="text-sm font-medium tracking-wide text-[var(--muted)] uppercase">Dial-Up Closet</p>
@@ -81,7 +81,7 @@ export default function LoginPage() {
             </div>
 
             {error && (
-              <div className="rounded-xl border border-[#f1d6d6] bg-[#fff7f7] px-4 py-3 text-sm text-[#b83a3a]">
+              <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-4 py-3 text-sm text-[var(--danger)]">
                 {error}
               </div>
             )}

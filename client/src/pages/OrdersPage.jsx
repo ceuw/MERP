@@ -19,20 +19,20 @@ const PAYMENT_METHODS = [
 
 function StatusBadge({ status }) {
   const styles = {
-    Pending: 'bg-[#f3f3f1] text-[#666]',
+    Pending: 'bg-[var(--surface-muted)] text-[var(--muted)]',
     Confirmed: 'bg-[#eef5ff] text-[#3f6fb0]',
-    Processing: 'bg-[#fff8e7] text-[#a0620f]',
+    Processing: 'bg-[color-mix(in_srgb,#d89b2b_14%,transparent)] text-[#d89b5a]',
     Shipped: 'bg-[#f3efff] text-[#6b55b8]',
-    Delivered: 'bg-[#eff8f2] text-[#2f7a52]',
-    Cancelled: 'bg-[#fff1f1] text-[#c23d3d]',
-    Returned: 'bg-[#fff1f1] text-[#c23d3d]',
+    Delivered: 'bg-[color-mix(in_srgb,var(--success)_12%,transparent)] text-[var(--success)]',
+    Cancelled: 'bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] text-[var(--danger)]',
+    Returned: 'bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] text-[var(--danger)]',
   };
-  return <span className={`inline-flex items-center px-2 py-1 rounded-md text-[11px] font-medium ${styles[status] || 'bg-[#f3f3f1] text-[#666]'}`}>{status}</span>;
+  return <span className={`inline-flex items-center px-2 py-1 rounded-md text-[11px] font-medium ${styles[status] || 'bg-[var(--surface-muted)] text-[var(--muted)]'}`}>{status}</span>;
 }
 
 function PayBadge({ status }) {
-  const styles = { Paid: 'bg-[#eff8f2] text-[#2f7a52]', 'Partially Paid': 'bg-[#fff8e7] text-[#a0620f]', Unpaid: 'bg-[#fff1f1] text-[#c23d3d]', Refunded: 'bg-[#f3f3f1] text-[#666]' };
-  return <span className={`inline-flex items-center px-2 py-1 rounded-md text-[11px] font-medium ${styles[status] || 'bg-[#f3f3f1] text-[#666]'}`}>{status}</span>;
+  const styles = { Paid: 'bg-[color-mix(in_srgb,var(--success)_12%,transparent)] text-[var(--success)]', 'Partially Paid': 'bg-[color-mix(in_srgb,#d89b2b_14%,transparent)] text-[#d89b5a]', Unpaid: 'bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] text-[var(--danger)]', Refunded: 'bg-[var(--surface-muted)] text-[var(--muted)]' };
+  return <span className={`inline-flex items-center px-2 py-1 rounded-md text-[11px] font-medium ${styles[status] || 'bg-[var(--surface-muted)] text-[var(--muted)]'}`}>{status}</span>;
 }
 
 function Field({ label, children, hint }) {
@@ -149,10 +149,10 @@ function CreateOrderModal({ open, onClose, onSaved }) {
     <div className="fixed inset-0 z-40">
       <button className="absolute inset-0 bg-black/30" aria-label="Close" onClick={onClose} />
       <div className="absolute inset-x-0 bottom-0 md:inset-0 md:flex md:items-center md:justify-center p-0 md:p-6">
-        <div className="bg-white w-full md:max-w-3xl md:rounded-2xl rounded-t-2xl border border-[var(--border)] shadow-xl max-h-[94dvh] overflow-y-auto pb-[env(safe-area-inset-bottom)]">
-          <div className="sticky top-0 bg-white/95 backdrop-blur border-b border-[var(--border)] px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
+        <div className="bg-[var(--surface)] w-full md:max-w-3xl md:rounded-2xl rounded-t-2xl border border-[var(--border)] shadow-xl max-h-[94dvh] overflow-y-auto pb-[env(safe-area-inset-bottom)]">
+          <div className="sticky top-0 bg-[color-mix(in_srgb,var(--surface)_95%,transparent)] backdrop-blur border-b border-[var(--border)] px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
             <div><h2 className="text-lg font-semibold">New order</h2><p className="text-sm text-[var(--muted)]">Record a sale and deduct stock.</p></div>
-            <button onClick={onClose} className="w-10 h-10 rounded-lg hover:bg-black/5 flex items-center justify-center text-[var(--muted)]" aria-label="Close"><X size={20} /></button>
+            <button onClick={onClose} className="w-10 h-10 rounded-lg hover:bg-[var(--surface-muted)] flex items-center justify-center text-[var(--muted)]" aria-label="Close"><X size={20} /></button>
           </div>
           <form onSubmit={submit} className="p-4 sm:p-6 space-y-4">
             {loadingData ? <p className="text-sm text-[var(--muted)]">Loading...</p> : (<>
@@ -182,7 +182,7 @@ function CreateOrderModal({ open, onClose, onSaved }) {
                 </Field>
               </div>
 
-              <div className="border border-[var(--border)] rounded-xl p-3 sm:p-4 bg-[#fcfcfa]">
+              <div className="border border-[var(--border)] rounded-xl p-3 sm:p-4 bg-[var(--surface-muted)]">
                 <p className="text-sm font-medium text-[var(--text)] mb-3">Items</p>
                 <div className="grid grid-cols-1 sm:grid-cols-[1fr_90px_120px_auto] gap-2 items-end">
                   <div><label className="label">Product</label>
@@ -198,11 +198,11 @@ function CreateOrderModal({ open, onClose, onSaved }) {
                 {items.length > 0 && (
                   <div className="mt-4 space-y-2">
                     {items.map((item, idx) => (
-                      <div key={`${item.product}-${idx}`} className="flex items-center justify-between gap-3 bg-white border border-[var(--border)] rounded-lg px-3 py-2">
+                      <div key={`${item.product}-${idx}`} className="flex items-center justify-between gap-3 bg-[var(--surface)] border border-[var(--border)] rounded-lg px-3 py-2">
                         <div className="min-w-0"><p className="text-sm font-medium truncate">{item.name}</p><p className="text-xs text-[var(--muted)]">{item.quantity} × {formatINRPaise(item.unitPricePaise)}</p></div>
                         <div className="flex items-center gap-3">
                           <span className="text-sm font-medium">{formatINRPaise(item.quantity * item.unitPricePaise)}</span>
-                          <button type="button" className="w-9 h-9 rounded-lg hover:bg-[#fff1f1] text-[#b83a3a] flex items-center justify-center" onClick={() => removeItem(idx)} aria-label="Remove"><Trash2 size={16} /></button>
+                          <button type="button" className="w-9 h-9 rounded-lg hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] text-[var(--danger)] flex items-center justify-center" onClick={() => removeItem(idx)} aria-label="Remove"><Trash2 size={16} /></button>
                         </div>
                       </div>
                     ))}
@@ -223,14 +223,14 @@ function CreateOrderModal({ open, onClose, onSaved }) {
 
               <Field label="Notes"><textarea className="input min-h-[80px] py-3" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Optional notes" /></Field>
 
-              <div className="rounded-xl bg-[#f7f7f5] border border-[var(--border)] px-4 py-3 space-y-1 text-sm">
+              <div className="rounded-xl bg-[var(--surface-muted)] border border-[var(--border)] px-4 py-3 space-y-1 text-sm">
                 <div className="flex justify-between"><span className="text-[var(--muted)]">Subtotal</span><span>{formatINRPaise(subtotalPaise)}</span></div>
                 <div className="flex justify-between"><span className="text-[var(--muted)]">Discount</span><span>-{formatINRPaise(discountPaise)}</span></div>
                 <div className="flex justify-between"><span className="text-[var(--muted)]">Shipping</span><span>{formatINRPaise(shippingPaise)}</span></div>
                 <div className="flex justify-between font-semibold text-base pt-1 border-t border-[var(--border)]"><span>Total</span><span>{formatINRPaise(totalPaise)}</span></div>
               </div>
 
-              {error && <div className="rounded-xl border border-[#f1d6d6] bg-[#fff7f7] px-4 py-3 text-sm text-[#b83a3a]">{error}</div>}
+              {error && <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-4 py-3 text-sm text-[var(--danger)]">{error}</div>}
               <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">
                 <button type="button" className="btn btn-secondary w-full sm:w-auto" onClick={onClose}>Cancel</button>
                 <button type="submit" className="btn btn-primary w-full sm:w-auto" disabled={saving || loadingData}>{saving ? 'Saving...' : 'Create order'}</button>
@@ -274,7 +274,7 @@ function OrderDetailModal({ order, onClose, onSaved }) {
     <div className="fixed inset-0 z-40">
       <button className="absolute inset-0 bg-black/30" aria-label="Close" onClick={onClose} />
       <div className="absolute inset-x-0 bottom-0 md:inset-0 md:flex md:items-center md:justify-center p-0 md:p-6">
-        <div className="bg-white w-full md:max-w-2xl md:rounded-2xl rounded-t-2xl border border-[var(--border)] shadow-xl max-h-[92dvh] overflow-y-auto pb-[env(safe-area-inset-bottom)]">
+        <div className="bg-[var(--surface)] w-full md:max-w-2xl md:rounded-2xl rounded-t-2xl border border-[var(--border)] shadow-xl max-h-[92dvh] overflow-y-auto pb-[env(safe-area-inset-bottom)]">
           <div className="px-4 sm:px-6 py-4 border-b border-[var(--border)] flex items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-semibold">{order.orderNumber}</h2>
@@ -296,7 +296,7 @@ function OrderDetailModal({ order, onClose, onSaved }) {
                 </div>
               ))}
             </div>
-            <div className="rounded-xl bg-[#f7f7f5] border border-[var(--border)] px-4 py-3 space-y-1 text-sm">
+            <div className="rounded-xl bg-[var(--surface-muted)] border border-[var(--border)] px-4 py-3 space-y-1 text-sm">
               <div className="flex justify-between"><span className="text-[var(--muted)]">Subtotal</span><span>{formatINRPaise(order.subtotalPaise)}</span></div>
               <div className="flex justify-between"><span className="text-[var(--muted)]">Discount</span><span>-{formatINRPaise(order.discountPaise)}</span></div>
               <div className="flex justify-between"><span className="text-[var(--muted)]">Shipping</span><span>{formatINRPaise(order.shippingPaise)}</span></div>
@@ -317,7 +317,7 @@ function OrderDetailModal({ order, onClose, onSaved }) {
               </Field>
             </div>
             <Field label="Notes"><textarea className="input min-h-[80px] py-3" value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
-            {error && <div className="rounded-xl border border-[#f1d6d6] bg-[#fff7f7] px-4 py-3 text-sm text-[#b83a3a]">{error}</div>}
+            {error && <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-4 py-3 text-sm text-[var(--danger)]">{error}</div>}
             <div className="flex flex-col-reverse sm:flex-row gap-3">
               <button type="button" className="btn btn-secondary w-full sm:w-auto" onClick={onClose}>Close</button>
               <button type="button" className="btn btn-primary w-full sm:w-auto" onClick={save} disabled={saving}>{saving ? 'Saving...' : 'Update order'}</button>
@@ -359,7 +359,7 @@ export default function OrdersPage() {
 
       <div className="card p-3 sm:p-4 mb-4 space-y-3">
         <div className="relative">
-          <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#999]" />
+          <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
           <input className="input pl-10" placeholder="Search order no. or customer..." value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <div>
@@ -370,7 +370,7 @@ export default function OrdersPage() {
         </div>
       </div>
 
-      {error && <div className="mb-4 rounded-xl border border-[#f1d6d6] bg-[#fff7f7] px-4 py-3 text-sm text-[#b83a3a]">{error}</div>}
+      {error && <div className="mb-4 rounded-xl border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-4 py-3 text-sm text-[var(--danger)]">{error}</div>}
 
       {loading ? (
         <div className="space-y-3">{[1,2,3].map(i => <div key={i} className="card p-4 animate-pulse h-28" />)}</div>

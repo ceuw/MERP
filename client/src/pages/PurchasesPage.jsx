@@ -96,7 +96,14 @@ function PurchaseModal({ open, onClose, onSaved }) {
               <div className="border border-[var(--border)] rounded-xl p-3 sm:p-4 bg-[var(--surface-muted)]">
                 <p className="text-sm font-medium text-[var(--text)] mb-3">Items</p>
                 <div className="grid grid-cols-1 sm:grid-cols-[1fr_90px_120px_auto] gap-2 items-end">
-                  <div><label className="label">Product</label><select className="input" value={draftProduct} onChange={(e) => onDraftProductChange(e.target.value)}><option value="">Select product</option>{products.map((p) => (<option key={p._id} value={p._id}>{p.name} ({p.sku})</option>))}</select></div>
+                  <div>
+                    <label className="label">Product</label>
+                    <select className="input" value={draftProduct} onChange={(e) => onDraftProductChange(e.target.value)}>
+                      <option value="">{products.length ? 'Select product' : 'No active products found'}</option>
+                      {products.map((p) => (<option key={p._id} value={p._id}>{p.name} ({p.sku})</option>))}
+                    </select>
+                    {!loadingData && products.length === 0 && <p className="mt-1 text-xs text-[var(--danger)]">Add products in Inventory first.</p>}
+                  </div>
                   <div><label className="label">Qty</label><input className="input" inputMode="numeric" value={draftQty} onChange={(e) => setDraftQty(e.target.value)} /></div>
                   <div><label className="label">Unit cost (₹)</label><input className="input" inputMode="decimal" value={draftCost} onChange={(e) => setDraftCost(e.target.value)} placeholder="0.00" /></div>
                   <button type="button" className="btn btn-secondary w-full sm:w-auto" onClick={addItem}>Add</button>

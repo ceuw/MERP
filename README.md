@@ -247,3 +247,13 @@ Planned next: more UI polish/tests, charting/date-range dashboard refinements, a
 - `PLAN.md` - phased development roadmap
 - `HANDOFF.md` - current implementation state and next steps
 - `CHANGELOG.md` - chronological change history
+
+## Cloudflare Tunnel (dev)
+
+The Vite dev server proxies /api to the backend, so you can expose one tunnel for the frontend.
+
+1. Start backend: cd server && pnpm run dev
+2. Start frontend: cd client && pnpm run dev
+3. In another terminal: cloudflared tunnel --url http://localhost:5173
+
+Open the generated https://*.trycloudflare.com URL on your phone.

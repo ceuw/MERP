@@ -63,7 +63,7 @@ function SupplierModal({ open, onClose, onSaved, editing }) {
               <h2 className="text-lg font-semibold">{editing ? 'Edit supplier' : 'Add supplier'}</h2>
               <p className="text-sm text-[var(--muted)]">Wholesaler or vendor details.</p>
             </div>
-            <button onClick={onClose} className="btn btn-ghost px-2">Close</button>
+            <button onClick={onClose} className="btn btn-ghost px-3">Close</button>
           </div>
           <form onSubmit={submit} className="p-4 sm:p-6 space-y-4">
             <Field label="Supplier name *">

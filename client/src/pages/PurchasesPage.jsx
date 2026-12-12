@@ -137,7 +137,7 @@ function PurchaseDetailModal({ purchase, onClose, onSaved }) {
         <div className="bg-white w-full md:max-w-2xl md:rounded-2xl rounded-t-2xl border border-[var(--border)] shadow-xl max-h-[92dvh] overflow-y-auto pb-[env(safe-area-inset-bottom)]">
           <div className="px-4 sm:px-6 py-4 border-b border-[var(--border)] flex items-center justify-between gap-3">
             <div><h2 className="text-lg font-semibold">{purchase.purchaseNumber}</h2><p className="text-sm text-[var(--muted)]">{formatDate(purchase.purchaseDate)} · {purchase.supplierName}</p></div>
-            <button onClick={onClose} className="btn btn-ghost px-2">Close</button>
+            <button onClick={onClose} className="btn btn-ghost px-3">Close</button>
           </div>
           <div className="p-4 sm:p-6 space-y-4">
             <div className="flex flex-wrap gap-2"><PurchaseStateBadge status={purchase.status} /><StatusBadge status={purchase.paymentStatus} /></div>

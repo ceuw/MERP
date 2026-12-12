@@ -156,8 +156,8 @@ export default function AppLayout() {
                 to={item.to}
                 end={item.to === '/'}
                 className={({ isActive }) =>
-                  `flex flex-col items-center justify-center gap-1 py-2 rounded-xl min-h-[56px] text-[11px] font-medium ${
-                    isActive ? 'text-[#1f1f1f]' : 'text-[#777]'
+                  `flex flex-col items-center justify-center gap-1 py-2 rounded-xl min-h-[56px] text-[11px] font-medium transition-colors ${
+                    isActive ? 'text-[#1f1f1f] bg-[#f3f3f1]' : 'text-[#777]'
                   }`
                 }
               >
@@ -173,9 +173,9 @@ export default function AppLayout() {
 
           <button
             onClick={() => setMoreOpen((v) => !v)}
-            className={`flex flex-col items-center justify-center gap-1 py-2 rounded-xl min-h-[56px] text-[11px] font-medium ${
-              moreOpen || moreItems.some((i) => location.pathname.startsWith(i.to))
-                ? 'text-[#1f1f1f]'
+            className={`flex flex-col items-center justify-center gap-1 py-2 rounded-xl min-h-[56px] text-[11px] font-medium transition-colors ${
+              moreOpen || moreItems.some((i) => location.pathname === i.to)
+                ? 'text-[#1f1f1f] bg-[#f3f3f1]'
                 : 'text-[#777]'
             }`}
             aria-label="More"

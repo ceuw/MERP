@@ -280,7 +280,7 @@ function OrderDetailModal({ order, onClose, onSaved }) {
               <h2 className="text-lg font-semibold">{order.orderNumber}</h2>
               <p className="text-sm text-[var(--muted)]">{formatDate(order.orderDate)} · {order.channel}</p>
             </div>
-            <button onClick={onClose} className="btn btn-ghost px-2">Close</button>
+            <button onClick={onClose} className="btn btn-ghost px-3">Close</button>
           </div>
           <div className="p-4 sm:p-6 space-y-4">
             <div className="flex flex-wrap gap-2"><StatusBadge status={order.status} /><PayBadge status={order.paymentStatus} /></div>

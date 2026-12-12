@@ -69,9 +69,9 @@ export default function DashboardPage() {
         <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3 items-end">
           <div><label className="label">From</label><input type="date" className="input" value={from} onChange={(e) => setFrom(e.target.value)} /></div>
           <div><label className="label">To</label><input type="date" className="input" value={to} onChange={(e) => setTo(e.target.value)} /></div>
-          <div className="flex gap-2">
-            <button className="btn btn-primary w-full sm:w-auto" onClick={() => load({ from, to })} disabled={loading}>{loading ? 'Loading...' : 'Apply'}</button>
-            {(from || to) && <button className="btn btn-secondary w-full sm:w-auto" onClick={() => { setFrom(''); setTo(''); load({}); }}>Clear</button>}
+          <div className="flex gap-2 sm:justify-end">
+            <button className="btn btn-primary flex-1 sm:flex-none" onClick={() => load({ from, to })} disabled={loading}>{loading ? 'Loading...' : 'Apply'}</button>
+            {(from || to) && <button className="btn btn-secondary flex-1 sm:flex-none" onClick={() => { setFrom(''); setTo(''); load({}); }}>Clear</button>}
           </div>
         </div>
         <p className="mt-2 text-xs text-[var(--muted)]">{from || to ? `Showing ${from || '...'} to ${to || '...'}` : 'Showing all-time data.'}</p>

@@ -39,13 +39,17 @@ and this project aims to follow [Semantic Versioning](https://semver.org/) when 
   - `Expense` model + CRUD API with category/date filters and totals.
   - Mobile-first Expenses screen (add/edit/delete).
   - Dashboard wired for operating expenses and net operating profit.
+- Reports MVP:
+  - Report endpoints for profit overview, sales by date/channel, best sellers, inventory valuation, and expenses by category.
+  - CSV export (`format=csv`) for report endpoints.
+  - Mobile-first Reports page with date range filter and CSV downloads.
 
 ### Changed
 - Updated `AGENTS.md` and `PLAN.md` to explicitly prioritize a mobile-first UI for phone usage.
 - Replaced server dev script from `nodemon` to `node --watch`.
 
 ### Notes
-- Remaining: richer reports/CSV exports, dashboard chart/date filters, and test/polish pass.
+- Remaining: dashboard chart/date-range refinement, safety hardening, UI polish, and automated tests.
 - Product images are URL-based for now (no file upload yet).
 - Stock-affecting operations use Mongo transactions when available; standalone Mongo falls back to non-transactional updates.
 - No automated tests are configured yet beyond placeholder script.

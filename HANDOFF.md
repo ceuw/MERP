@@ -2,10 +2,10 @@
 
 ## Current Status
 
-**Phase:** 7 (Expenses) MVP slice complete + dashboard net profit wired  
+**Phase:** 8 (Reports) MVP slice complete  
 **Date:** 2026-04-04
 
-The repository has a working MERN foundation with authentication and a mobile-first UI shell. Core modules (Inventory, Suppliers, Purchases, Customers, Orders, Expenses) are implemented as usable MVP slices. Dashboard shows backend-calculated sales/orders/expenses/net profit summary.
+Core ERP modules are implemented as usable MVP slices (auth, inventory, suppliers, purchases, customers, orders, expenses, dashboard, reports). The app is mobile-first and runnable.
 
 ## What Was Completed
 
@@ -99,17 +99,16 @@ The repository has a working MERN foundation with authentication and a mobile-fi
 
 ## Not Implemented Yet (Next Phases)
 
-- Reports/finance endpoints + CSV export (Phase 8)
-- Dashboard charts/date-range filtering
+- Dashboard charts/date-range filtering (reports have date range; dashboard summary is all-time)
 - Inventory enhancements: image upload (URL-only now), pagination UI, product detail view
 - Purchase enhancements: cancel/reversal with safe stock rollback, supplier history UI
 - Order enhancements: edit line items before fulfillment (needs stock reconciliation), returns as separate records, invoice/print view
-- UI polish pass (skeletons, better empty/loading/error states, desktop table views)
+- UI polish pass (desktop table views, more skeletons, accessibility pass)
 - Automated tests for critical workflows (auth, stock deduction/restoration, totals)
 
 ## Next Recommended Steps
 
-1. **Phase 8 (Reports):** backend report endpoints (sales by date/channel, best sellers, inventory valuation, expenses by category, profit overview) + CSV export.
-2. **Dashboard refinement:** date-range filter, include simple sales chart.
-3. **Safety hardening:** purchase cancel/reversal flow, tests for oversell/cancel/return/partial payments.
-4. **UI polish:** pagination, better forms/validation, desktop-friendly table views where useful.
+1. **Safety hardening:** purchase cancel/reversal flow, tests for oversell/cancel/return/partial payments.
+2. **Dashboard refinement:** date-range filter + simple sales chart.
+3. **UI polish:** pagination, better forms/validation, desktop-friendly table views where useful.
+4. **Ops:** add a simple password-reset script/env workflow for owners if needed.

@@ -20,8 +20,9 @@ This repository contains the initial ERP foundation and working core business mo
 - **Orders/Sales (MVP)**: create orders with backend totals, cost snapshots, stock deduction, status/payment updates, cancel/return stock restoration
 - **Expenses (MVP)**: record operating expenses with category/date filters and totals
 - **Dashboard (MVP)**: backend summary for sales/orders/products/low stock/expenses/net profit + recent orders/purchases
+- **Reports (MVP)**: profit overview, sales by channel, best sellers, expenses by category, inventory valuation + CSV export
 
-Remaining modules (richer reports/CSV, UI polish/testing) are planned next.
+Remaining: deeper UI polish/testing, charts/date-range dashboard refinements, and a few safety hardening flows.
 
 ## Tech Stack
 
@@ -215,10 +216,18 @@ Base URL: `/api`
 ### Dashboard
 - `GET /api/dashboard/summary` - business summary + recent orders/purchases
 
+### Reports
+- `GET /api/reports/profit-overview` - revenue/COGS/gross/net profit (supports `from`, `to`, `format=csv`)
+- `GET /api/reports/sales-by-date`
+- `GET /api/reports/sales-by-channel`
+- `GET /api/reports/best-sellers`
+- `GET /api/reports/inventory-valuation`
+- `GET /api/reports/expenses-by-category`
+
 ### System
 - `GET /api/health` - API health status
 
-Planned next: richer reports/CSV exports, more UI polish/tests.
+Planned next: more UI polish/tests, charting/date-range dashboard refinements, and purchase/order safety hardening.
 
 ## Design Notes
 

@@ -7,6 +7,7 @@ import customerRoutes from './customerRoutes.js';
 import orderRoutes from './orderRoutes.js';
 import dashboardRoutes from './dashboardRoutes.js';
 import expenseRoutes from './expenseRoutes.js';
+import reportRoutes from './reportRoutes.js';
 
 const router = Router();
 
@@ -22,5 +23,6 @@ router.use('/purchases', purchaseRoutes);
 router.use('/customers', customerRoutes);
 router.use('/orders', orderRoutes);
 router.use('/expenses', expenseRoutes);
+router.use('/reports', reportRoutes);
 
 export default router;

@@ -1,5 +1,8 @@
+import { useEffect, useState } from 'react';
 import { Package, ShoppingCart, TrendingUp, AlertTriangle, IndianRupee, Receipt } from 'lucide-react';
 import PageHeader from '../components/PageHeader.jsx';
+import { api } from '../api/client.js';
+import { formatINRPaise } from '../utils/money.js';
 
 function StatCard({ icon: Icon, label, value, note, tone = 'default' }) {
   const toneStyles = {
@@ -24,14 +27,30 @@ function StatCard({ icon: Icon, label, value, note, tone = 'default' }) {
 }
 
 export default function DashboardPage() {
-  // Placeholder metrics until dashboard API is wired in Phase 3.
+  const [inventory, setInventory] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    api
+      .get('/products/summary')
+      .then((res) => {
+        if (active) setInventory(res.data.summary);
+      })
+      .catch(() => {
+        // keep dashboard usable even if summary fails
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const stats = [
     { icon: IndianRupee, label: 'Total Sales', value: '₹0', note: 'All time', tone: 'accent' },
     { icon: ShoppingCart, label: 'Orders', value: '0', note: 'Total orders' },
-    { icon: Package, label: 'Products', value: '0', note: 'Active items' },
-    { icon: AlertTriangle, label: 'Low Stock', value: '0', note: 'Needs attention', tone: 'warn' },
+    { icon: Package, label: 'Products', value: inventory ? String(inventory.totalProducts) : '—', note: 'Active items' },
+    { icon: AlertTriangle, label: 'Low Stock', value: inventory ? String(inventory.lowStockCount) : '—', note: 'Needs attention', tone: 'warn' },
     { icon: Receipt, label: 'Expenses', value: '₹0', note: 'Operating expenses' },
-    { icon: TrendingUp, label: 'Gross Profit', value: '₹0', note: 'Revenue minus COGS' },
+    { icon: TrendingUp, label: 'Stock Value', value: inventory ? formatINRPaise(inventory.inventoryValuePaise) : '—', note: 'Inventory at cost' },
   ];
 
   return (

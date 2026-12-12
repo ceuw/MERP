@@ -16,10 +16,17 @@ and this project aims to follow [Semantic Versioning](https://semver.org/) when 
 - Mobile-first React app shell with Tailwind CSS, routing, auth context, and protected routes.
 - Login page, dashboard placeholder, settings/profile page, and placeholder pages for inventory, purchases, suppliers, orders, customers, expenses, and reports.
 - Project documentation: `README.md`, `HANDOFF.md`, and initial `CHANGELOG.md`.
+- Inventory module MVP:
+  - `Product` model (SKU, category, paise-based pricing, stock, low-stock threshold, status, image URL).
+  - Product API endpoints (`/api/products`, meta, summary, CRUD, archive).
+  - Mobile-first inventory UI with search/filters, summary cards, and add/edit/archive flow.
+  - Dashboard inventory summary wired to live product data.
 
 ### Changed
 - Updated `AGENTS.md` and `PLAN.md` to explicitly prioritize a mobile-first UI for phone usage.
+- Replaced server dev script from `nodemon` to `node --watch`.
 
 ### Notes
-- ERP business modules are scaffolded in navigation but not yet implemented.
+- Remaining ERP modules (suppliers, purchases, customers, orders, expenses, reports) are scaffolded but not yet implemented.
+- Product images are URL-based for now (no file upload yet).
 - No automated tests are configured yet beyond placeholder script.

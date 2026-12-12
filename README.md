@@ -6,16 +6,16 @@ The system is being built to help the owners manage inventory, purchases, suppli
 
 ## Current Status
 
-This repository contains the initial project foundation:
+This repository contains the initial ERP foundation and the first working business module:
 
 - MERN project structure (`client/` + `server/`)
 - Express API with MongoDB/Mongoose connection
 - JWT authentication (login, protected routes, profile update)
 - Initial owner account seeding on first server start
 - Mobile-first React UI shell with bottom navigation on phones and sidebar on desktop
-- Dashboard placeholder and module placeholders for upcoming ERP sections
+- **Inventory module (MVP)**: product CRUD API + mobile-first inventory screen (search/filter, add/edit/archive, stock/value summary)
 
-Core ERP modules (inventory, purchases, orders, expenses, reports, etc.) are planned and scaffolded in the UI, but not fully implemented yet.
+Remaining modules (purchases, suppliers, orders, customers, expenses, reports) are scaffolded in navigation and planned next.
 
 ## Tech Stack
 
@@ -163,10 +163,19 @@ Base URL: `/api`
 - `GET /api/auth/me` - current user (requires auth)
 - `PATCH /api/auth/profile` - update profile/password (requires auth)
 
+### Products / Inventory
+- `GET /api/products` - list products (search, category, status, stock filters, pagination)
+- `GET /api/products/meta` - product categories/statuses
+- `GET /api/products/summary` - inventory summary (counts, stock value)
+- `GET /api/products/:id` - get product
+- `POST /api/products` - create product (auth required)
+- `PATCH /api/products/:id` - update product (auth required)
+- `DELETE /api/products/:id` - archive product (auth required)
+
 ### System
 - `GET /api/health` - API health status
 
-Planned modules (per roadmap): products, suppliers, purchases, customers, orders, expenses, dashboard, reports.
+Planned next modules (per roadmap): suppliers, purchases, customers, orders, expenses, dashboard metrics, reports.
 
 ## Design Notes
 

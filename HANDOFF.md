@@ -2,10 +2,10 @@
 
 ## Current Status
 
-**Phase:** 0-2 (Foundation + Authentication) partially complete, app shell runnable  
+**Phase:** 4 (Inventory Management) in progress / MVP slice complete  
 **Date:** 2026-04-04
 
-The repository has moved from an empty scaffold to a working MERN foundation with authentication and a mobile-first UI shell.
+The repository has a working MERN foundation with authentication and a mobile-first UI shell. The first business module (Inventory) is now implemented as a usable MVP.
 
 ## What Was Completed
 
@@ -45,11 +45,28 @@ The repository has moved from an empty scaffold to a working MERN foundation wit
   - protected routes
   - API client with Bearer token interceptor
 - Added pages/shell routes:
-  - Dashboard (placeholder metrics/cards)
-  - Inventory / Purchases / Suppliers / Orders / Customers / Expenses / Reports (module placeholders)
+  - Dashboard (now shows live inventory summary + placeholders for sales/expenses)
+  - Inventory (working module)
+  - Purchases / Suppliers / Orders / Customers / Expenses / Reports (module placeholders)
   - Settings (profile update form + business info)
   - 404 page
 - Added Vite dev proxy (`/api` -> `http://localhost:5000`).
+
+### Inventory (Phase 4 - MVP slice)
+- Added `Product` model (`server/src/models/Product.js`) with:
+  - name, SKU (unique), category, description, size, color
+  - `purchaseCostPaise` / `sellingPricePaise` (integer paise)
+  - `stockQuantity`, `lowStockThreshold`, `status` (active/archived), `imageUrl`, notes, timestamps
+  - indexes for search/filtering
+- Added product API (`/api/products`): list (search/category/status/stock filters + pagination), meta, summary, get, create, update, archive.
+- SKU auto-generation when not provided (`DU-...`).
+- Inventory screen (`client/src/pages/InventoryPage.jsx`):
+  - mobile-first product cards
+  - search + filters (category/stock/status)
+  - summary cards (products, units, low/out, stock value)
+  - add/edit modal (full-screen style on mobile)
+  - archive action
+- Dashboard now pulls real inventory summary from `/api/products/summary`.
 
 ## Verified
 
@@ -58,10 +75,10 @@ The repository has moved from an empty scaffold to a working MERN foundation wit
 
 ## Not Implemented Yet (Next Phases)
 
-- Dashboard real metrics/API (Phase 3)
-- Inventory/products module (Phase 4)
+- Inventory enhancements: image upload (currently URL-only), pagination UI, bulk actions, product detail view, stronger SKU/validation UX
 - Suppliers + purchases module (Phase 5)
 - Customers + sales/orders module (Phase 6)
+- Dashboard real sales/expense/profit metrics (Phase 3/8)
 - Expenses module (Phase 7)
 - Reports/finance calculations + CSV export (Phase 8)
 - UI polish pass beyond foundation (Phase 9)
@@ -86,11 +103,12 @@ The repository has moved from an empty scaffold to a working MERN foundation wit
 
 ## Next Recommended Steps
 
-1. **Phase 3/4 start (Inventory first, per PLAN priority):**
-   - Create `Product` model (SKU, category, cost/sell price in paise, stock qty, low-stock threshold, status, image URL/path).
-   - Build product CRUD API + validation.
-   - Build mobile-first inventory screen (card list on mobile, search/filter, add/edit form).
-2. **Add shared backend patterns** for pagination/filtering and consistent API responses.
-3. **Add image upload strategy** (local uploads for MVP or cloud storage) before/with inventory UI.
-4. **Add basic tests** for auth and upcoming inventory/order stock logic as modules are implemented.
-5. **Wire dashboard metrics** to real data once products/orders/expenses exist (or incrementally as modules land).
+1. **Phase 5 (Suppliers + Purchases):**
+   - Create `Supplier` and `Purchase` models (paise amounts, payment status/method, line items with cost snapshot).
+   - Build supplier CRUD + purchase creation APIs.
+   - On purchase confirmation, increment product stock transaction-safely and prevent duplicate stock updates.
+   - Build mobile-first supplier and purchase screens.
+2. **Add shared pagination/filter UI pattern** (inventory currently loads first 50 items).
+3. **Add image upload support** (local multer upload or cloud) for product photos from phone.
+4. **Add basic automated tests** for auth and product/stock logic.
+5. **Wire dashboard metrics** incrementally as sales/expenses modules land.

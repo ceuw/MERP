@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@shayxo.dev/liquidglass':
+        specifier: ^1.0.0
+        version: 1.0.0
       axios:
         specifier: ^1.22.0
         version: 1.22.0(debug@4.4.3)
@@ -287,6 +290,14 @@ packages:
 
   '@rolldown/pluginutils@1.1.2':
     resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
+
+  '@shayxo.dev/liquidglass@1.0.0':
+    resolution: {integrity: sha512-nB6efcGpDIJrvIGTtTuU5hcLT05JmppTkR8nolgy5dYHsCxP5jed7oiwcGieqa1RYoRO5zJ3Af8qfS4hiBjDfg==}
+    peerDependencies:
+      canvaskit-wasm: 0.42.0
+    peerDependenciesMeta:
+      canvaskit-wasm:
+        optional: true
 
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
@@ -926,6 +937,8 @@ snapshots:
     optional: true
 
   '@rolldown/pluginutils@1.1.2': {}
+
+  '@shayxo.dev/liquidglass@1.0.0': {}
 
   '@standard-schema/spec@1.1.0': {}
 

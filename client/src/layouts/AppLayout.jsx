@@ -154,7 +154,7 @@ export default function AppLayout() {
         </header>
 
         {/* Page content */}
-        <main className="flex-1 pb-24 md:pb-8">
+        <main className="flex-1 pb-28 md:pb-8">
           <div className="container-page">
             <Outlet />
           </div>
@@ -162,44 +162,46 @@ export default function AppLayout() {
       </div>
 
       {/* Mobile bottom nav */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[color-mix(in_srgb,var(--surface)_94%,transparent)] backdrop-blur border-t border-[var(--border)] px-2 pb-[env(safe-area-inset-bottom)]">
-        <div className="grid grid-cols-4 gap-1 py-1.5">
-          {primaryItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.to === '/'}
-                className={({ isActive }) =>
-                  `flex flex-col items-center justify-center gap-1 py-2 rounded-xl min-h-[56px] text-[11px] font-medium transition-colors ${
-                    isActive ? 'text-[var(--text)] bg-[var(--surface-muted)]' : 'text-[var(--muted)]'
-                  }`
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    <Icon size={22} strokeWidth={isActive ? 2 : 1.7} />
-                    <span>{item.label}</span>
-                  </>
-                )}
-              </NavLink>
-            );
-          })}
+      <nav className="md:hidden fixed inset-x-3 bottom-[calc(10px+env(safe-area-inset-bottom))] z-30">
+        <liquid-glass shape="rect" radius="24" scheme="auto" style={{ display: 'block', borderRadius: '24px' }}>
+          <div className="grid grid-cols-4 gap-1 px-2 py-1.5 bg-[color-mix(in_srgb,var(--surface)_55%,transparent)] rounded-[24px] border border-[color-mix(in_srgb,var(--border)_70%,transparent)] backdrop-blur-sm">
+            {primaryItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.to === '/'}
+                  className={({ isActive }) =>
+                    `flex flex-col items-center justify-center gap-1 py-2 rounded-2xl min-h-[56px] text-[11px] font-medium transition-colors ${
+                      isActive ? 'text-[var(--text)] bg-[color-mix(in_srgb,var(--surface-muted)_85%,transparent)]' : 'text-[var(--muted)]'
+                    }`
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      <Icon size={22} strokeWidth={isActive ? 2 : 1.7} />
+                      <span>{item.label}</span>
+                    </>
+                  )}
+                </NavLink>
+              );
+            })}
 
-          <button
-            onClick={() => setMoreOpen((v) => !v)}
-            className={`flex flex-col items-center justify-center gap-1 py-2 rounded-xl min-h-[56px] text-[11px] font-medium transition-colors ${
-              moreOpen || moreItems.some((i) => location.pathname === i.to)
-                ? 'text-[var(--text)] bg-[var(--surface-muted)]'
-                : 'text-[var(--muted)]'
-            }`}
-            aria-label="More"
-          >
-            {moreOpen ? <X size={22} strokeWidth={1.8} /> : <Menu size={22} strokeWidth={1.8} />}
-            <span>More</span>
-          </button>
-        </div>
+            <button
+              onClick={() => setMoreOpen((v) => !v)}
+              className={`flex flex-col items-center justify-center gap-1 py-2 rounded-2xl min-h-[56px] text-[11px] font-medium transition-colors ${
+                moreOpen || moreItems.some((i) => location.pathname === i.to)
+                  ? 'text-[var(--text)] bg-[color-mix(in_srgb,var(--surface-muted)_85%,transparent)]'
+                  : 'text-[var(--muted)]'
+              }`}
+              aria-label="More"
+            >
+              {moreOpen ? <X size={22} strokeWidth={1.8} /> : <Menu size={22} strokeWidth={1.8} />}
+              <span>More</span>
+            </button>
+          </div>
+        </liquid-glass>
       </nav>
 
       {/* Mobile "More" sheet */}
@@ -210,7 +212,7 @@ export default function AppLayout() {
             aria-label="Close menu"
             onClick={() => setMoreOpen(false)}
           />
-          <div className="absolute left-3 right-3 bottom-[calc(76px+env(safe-area-inset-bottom))] bg-[var(--surface)] border border-[var(--border)] rounded-2xl shadow-lg p-3 max-h-[70vh] overflow-y-auto">
+          <div className="absolute left-3 right-3 bottom-[calc(96px+env(safe-area-inset-bottom))] bg-[var(--surface)] border border-[var(--border)] rounded-2xl shadow-lg p-3 max-h-[70vh] overflow-y-auto">
             <p className="px-3 pt-2 pb-3 text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
               More
             </p>

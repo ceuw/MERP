@@ -6,16 +6,18 @@ The system is being built to help the owners manage inventory, purchases, suppli
 
 ## Current Status
 
-This repository contains the initial ERP foundation and the first working business module:
+This repository contains the initial ERP foundation and the first working business modules:
 
 - MERN project structure (`client/` + `server/`)
 - Express API with MongoDB/Mongoose connection
 - JWT authentication (login, protected routes, profile update)
 - Initial owner account seeding on first server start
 - Mobile-first React UI shell with bottom navigation on phones and sidebar on desktop
-- **Inventory module (MVP)**: product CRUD API + mobile-first inventory screen (search/filter, add/edit/archive, stock/value summary)
+- **Inventory module (MVP)**: product CRUD + mobile-first inventory screen (search/filter, add/edit/archive, stock/value summary)
+- **Suppliers module (MVP)**: supplier directory CRUD + mobile-first screen
+- **Purchases module (MVP)**: record supplier purchases with line items, payment status/method, and automatic stock updates
 
-Remaining modules (purchases, suppliers, orders, customers, expenses, reports) are scaffolded in navigation and planned next.
+Remaining modules (customers, orders/sales, expenses, reports) are scaffolded in navigation and planned next.
 
 ## Tech Stack
 
@@ -172,10 +174,23 @@ Base URL: `/api`
 - `PATCH /api/products/:id` - update product (auth required)
 - `DELETE /api/products/:id` - archive product (auth required)
 
+### Suppliers
+- `GET /api/suppliers` - list/search suppliers
+- `POST /api/suppliers` - create supplier
+- `GET /api/suppliers/:id` - supplier details + recent purchases
+- `PATCH /api/suppliers/:id` - update supplier
+
+### Purchases
+- `GET /api/purchases/meta` - payment statuses/methods
+- `GET /api/purchases` - list purchases
+- `POST /api/purchases` - create purchase (computes totals, updates stock)
+- `GET /api/purchases/:id` - purchase details
+- `PATCH /api/purchases/:id` - update payment/notes
+
 ### System
 - `GET /api/health` - API health status
 
-Planned next modules (per roadmap): suppliers, purchases, customers, orders, expenses, dashboard metrics, reports.
+Planned next modules (per roadmap): customers, orders/sales, expenses, dashboard metrics, reports.
 
 ## Design Notes
 

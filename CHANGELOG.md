@@ -21,12 +21,18 @@ and this project aims to follow [Semantic Versioning](https://semver.org/) when 
   - Product API endpoints (`/api/products`, meta, summary, CRUD, archive).
   - Mobile-first inventory UI with search/filters, summary cards, and add/edit/archive flow.
   - Dashboard inventory summary wired to live product data.
+- Suppliers & Purchases MVP:
+  - `Supplier` model and CRUD API.
+  - `Purchase` model/API with line items, paise totals, payment tracking, and purchase number generation.
+  - Purchase creation applies inventory stock increments and updates latest product purchase cost (transaction when supported).
+  - Mobile-first Suppliers and Purchases screens, including purchase recording modal and recent purchases on dashboard.
 
 ### Changed
 - Updated `AGENTS.md` and `PLAN.md` to explicitly prioritize a mobile-first UI for phone usage.
 - Replaced server dev script from `nodemon` to `node --watch`.
 
 ### Notes
-- Remaining ERP modules (suppliers, purchases, customers, orders, expenses, reports) are scaffolded but not yet implemented.
+- Remaining ERP modules (customers, orders/sales, expenses, reports) are scaffolded but not yet implemented.
 - Product images are URL-based for now (no file upload yet).
+- Purchase stock updates use Mongo transactions when available; standalone Mongo falls back to non-transactional updates.
 - No automated tests are configured yet beyond placeholder script.

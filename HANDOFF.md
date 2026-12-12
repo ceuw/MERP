@@ -2,10 +2,10 @@
 
 ## Current Status
 
-**Phase:** 4 (Inventory Management) in progress / MVP slice complete  
+**Phase:** 5 (Suppliers & Purchasing) MVP slice complete  
 **Date:** 2026-04-04
 
-The repository has a working MERN foundation with authentication and a mobile-first UI shell. The first business module (Inventory) is now implemented as a usable MVP.
+The repository has a working MERN foundation with authentication and a mobile-first UI shell. Inventory, Suppliers, and Purchases are implemented as usable MVP slices.
 
 ## What Was Completed
 
@@ -68,6 +68,13 @@ The repository has a working MERN foundation with authentication and a mobile-fi
   - archive action
 - Dashboard now pulls real inventory summary from `/api/products/summary`.
 
+### Suppliers & Purchases (Phase 5 - MVP slice)
+- Added `Supplier` model and CRUD API (`/api/suppliers`).
+- Added `Purchase` model with line items, paise totals, payment status/method, supplier snapshot, and `stockApplied` flag.
+- Added purchase APIs (`/api/purchases`): list/get/meta/create/update-payment.
+- Purchase creation computes totals on backend, generates purchase number, applies stock increments (`$inc`) and updates product purchase cost; uses Mongo transaction when supported with a fallback for standalone Mongo.
+- Added mobile-first Suppliers and Purchases screens (supplier modal, purchase recording modal with line items, recent purchases on dashboard).
+
 ## Verified
 
 - `server`: `node --check` passed for key entry files.
@@ -75,8 +82,8 @@ The repository has a working MERN foundation with authentication and a mobile-fi
 
 ## Not Implemented Yet (Next Phases)
 
-- Inventory enhancements: image upload (currently URL-only), pagination UI, bulk actions, product detail view, stronger SKU/validation UX
-- Suppliers + purchases module (Phase 5)
+- Inventory enhancements: image upload (currently URL-only), pagination UI, bulk actions, product detail view
+- Purchase enhancements: edit/cancel purchase with safe stock reversal, supplier purchase history view, attachments
 - Customers + sales/orders module (Phase 6)
 - Dashboard real sales/expense/profit metrics (Phase 3/8)
 - Expenses module (Phase 7)
@@ -103,12 +110,12 @@ The repository has a working MERN foundation with authentication and a mobile-fi
 
 ## Next Recommended Steps
 
-1. **Phase 5 (Suppliers + Purchases):**
-   - Create `Supplier` and `Purchase` models (paise amounts, payment status/method, line items with cost snapshot).
-   - Build supplier CRUD + purchase creation APIs.
-   - On purchase confirmation, increment product stock transaction-safely and prevent duplicate stock updates.
-   - Build mobile-first supplier and purchase screens.
-2. **Add shared pagination/filter UI pattern** (inventory currently loads first 50 items).
-3. **Add image upload support** (local multer upload or cloud) for product photos from phone.
-4. **Add basic automated tests** for auth and product/stock logic.
+1. **Phase 6 (Customers + Sales/Orders):**
+   - Create `Customer` and `Order` models (line items with price/cost snapshots, paise totals, channel, order/payment status).
+   - Implement order creation with backend total calculation and stock deduction (prevent overselling/double deduction).
+   - Support order status updates, cancellations/returns with stock restoration rules.
+   - Build mobile-first Customers and Orders screens.
+2. **Add purchase cancel/reversal flow** (safe stock rollback) before scaling usage.
+3. **Add image upload support** for product photos from phone.
+4. **Add basic automated tests** for product/purchase/order stock logic.
 5. **Wire dashboard metrics** incrementally as sales/expenses modules land.

@@ -3,6 +3,7 @@ import { Package, ShoppingCart, TrendingUp, AlertTriangle, IndianRupee, Receipt 
 import PageHeader from '../components/PageHeader.jsx';
 import { api } from '../api/client.js';
 import { formatINRPaise } from '../utils/money.js';
+import { formatDate } from '../utils/date.js';
 
 function StatCard({ icon: Icon, label, value, note, tone = 'default' }) {
   const toneStyles = {
@@ -28,17 +29,18 @@ function StatCard({ icon: Icon, label, value, note, tone = 'default' }) {
 
 export default function DashboardPage() {
   const [inventory, setInventory] = useState(null);
+  const [recentPurchases, setRecentPurchases] = useState([]);
 
   useEffect(() => {
     let active = true;
-    api
-      .get('/products/summary')
-      .then((res) => {
-        if (active) setInventory(res.data.summary);
-      })
-      .catch(() => {
-        // keep dashboard usable even if summary fails
-      });
+    Promise.allSettled([
+      api.get('/products/summary'),
+      api.get('/purchases', { params: { limit: 5 } }),
+    ]).then((results) => {
+      if (!active) return;
+      if (results[0].status === 'fulfilled') setInventory(results[0].value.data.summary);
+      if (results[1].status === 'fulfilled') setRecentPurchases(results[1].value.data.items || []);
+    });
     return () => {
       active = false;
     };
@@ -86,9 +88,23 @@ export default function DashboardPage() {
               <p className="text-sm text-[var(--muted)]">Latest inventory buys</p>
             </div>
           </div>
-          <div className="py-8 text-center text-sm text-[var(--muted)] border border-dashed border-[var(--border)] rounded-xl bg-[#fcfcfa]">
-            No purchases yet. Supplier purchases will show up here.
-          </div>
+          {recentPurchases.length === 0 ? (
+            <div className="py-8 text-center text-sm text-[var(--muted)] border border-dashed border-[var(--border)] rounded-xl bg-[#fcfcfa]">
+              No purchases yet. Supplier purchases will show up here.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {recentPurchases.map((p) => (
+                <div key={p._id} className="flex items-center justify-between gap-3 py-2 border-b border-[var(--border)] last:border-b-0 last:pb-0">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-[var(--text)] truncate">{p.supplierName}</p>
+                    <p className="text-xs text-[var(--muted)]">{p.purchaseNumber} · {formatDate(p.purchaseDate)}</p>
+                  </div>
+                  <p className="text-sm font-medium text-[var(--text)] flex-shrink-0">{formatINRPaise(p.totalAmountPaise)}</p>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 

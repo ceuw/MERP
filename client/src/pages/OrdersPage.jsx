@@ -149,7 +149,7 @@ function CreateOrderModal({ open, onClose, onSaved }) {
     <div className="fixed inset-0 z-40">
       <button className="absolute inset-0 bg-black/30" aria-label="Close" onClick={onClose} />
       <div className="absolute inset-x-0 bottom-0 md:inset-0 md:flex md:items-center md:justify-center p-0 md:p-6">
-        <div className="bg-white w-full md:max-w-3xl md:rounded-2xl rounded-t-2xl border border-[var(--border)] shadow-xl max-h-[94dvh] overflow-y-auto">
+        <div className="bg-white w-full md:max-w-3xl md:rounded-2xl rounded-t-2xl border border-[var(--border)] shadow-xl max-h-[94dvh] overflow-y-auto pb-[env(safe-area-inset-bottom)]">
           <div className="sticky top-0 bg-white/95 backdrop-blur border-b border-[var(--border)] px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
             <div><h2 className="text-lg font-semibold">New order</h2><p className="text-sm text-[var(--muted)]">Record a sale and deduct stock.</p></div>
             <button onClick={onClose} className="w-10 h-10 rounded-lg hover:bg-black/5 flex items-center justify-center text-[var(--muted)]" aria-label="Close"><X size={20} /></button>
@@ -274,7 +274,7 @@ function OrderDetailModal({ order, onClose, onSaved }) {
     <div className="fixed inset-0 z-40">
       <button className="absolute inset-0 bg-black/30" aria-label="Close" onClick={onClose} />
       <div className="absolute inset-x-0 bottom-0 md:inset-0 md:flex md:items-center md:justify-center p-0 md:p-6">
-        <div className="bg-white w-full md:max-w-2xl md:rounded-2xl rounded-t-2xl border border-[var(--border)] shadow-xl max-h-[92dvh] overflow-y-auto">
+        <div className="bg-white w-full md:max-w-2xl md:rounded-2xl rounded-t-2xl border border-[var(--border)] shadow-xl max-h-[92dvh] overflow-y-auto pb-[env(safe-area-inset-bottom)]">
           <div className="px-4 sm:px-6 py-4 border-b border-[var(--border)] flex items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-semibold">{order.orderNumber}</h2>

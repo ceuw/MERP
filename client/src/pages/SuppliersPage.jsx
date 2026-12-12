@@ -57,7 +57,7 @@ function SupplierModal({ open, onClose, onSaved, editing }) {
     <div className="fixed inset-0 z-40">
       <button className="absolute inset-0 bg-black/30" aria-label="Close" onClick={onClose} />
       <div className="absolute inset-x-0 bottom-0 md:inset-0 md:flex md:items-center md:justify-center p-0 md:p-6">
-        <div className="bg-white w-full md:max-w-lg md:rounded-2xl rounded-t-2xl border border-[var(--border)] shadow-xl max-h-[92dvh] overflow-y-auto">
+        <div className="bg-white w-full md:max-w-lg md:rounded-2xl rounded-t-2xl border border-[var(--border)] shadow-xl max-h-[92dvh] overflow-y-auto pb-[env(safe-area-inset-bottom)]">
           <div className="px-4 sm:px-6 py-4 border-b border-[var(--border)] flex items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-semibold">{editing ? 'Edit supplier' : 'Add supplier'}</h2>

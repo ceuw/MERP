@@ -129,7 +129,7 @@ export default function AppLayout() {
           </div>
           <button
             onClick={handleLogout}
-            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg text-[var(--muted)] hover:bg-black/5"
+            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg text-[var(--muted)] hover:bg-black/5"
             aria-label="Log out"
             title="Log out"
           >
@@ -188,13 +188,13 @@ export default function AppLayout() {
 
       {/* Mobile "More" sheet */}
       {moreOpen && (
-        <div className="md:hidden fixed inset-0 z-20">
+        <div className="md:hidden fixed inset-0 z-40">
           <button
             className="absolute inset-0 bg-black/20"
             aria-label="Close menu"
             onClick={() => setMoreOpen(false)}
           />
-          <div className="absolute left-3 right-3 bottom-[calc(76px+env(safe-area-inset-bottom))] bg-white border border-[var(--border)] rounded-2xl shadow-lg p-3">
+          <div className="absolute left-3 right-3 bottom-[calc(76px+env(safe-area-inset-bottom))] bg-white border border-[var(--border)] rounded-2xl shadow-lg p-3 max-h-[70vh] overflow-y-auto">
             <p className="px-3 pt-2 pb-3 text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
               More
             </p>

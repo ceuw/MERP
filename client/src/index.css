@@ -95,6 +95,8 @@ svg {
   border-radius: 10px;
   background: #fff;
   color: var(--text);
+  font-size: 16px;
+  line-height: 1.4;
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }

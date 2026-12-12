@@ -11,9 +11,9 @@ function StatCard({ icon: Icon, label, value, note, tone = 'default' }) {
   return (
     <div className="card p-4">
       <div className="flex items-start justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-wider text-[var(--muted)]">{label}</p>
-          <p className="mt-2 text-2xl font-semibold tracking-tight text-[var(--text)]">{value}</p>
+          <p className="mt-2 text-xl sm:text-2xl font-semibold tracking-tight text-[var(--text)] break-words">{value}</p>
           {note && <p className="mt-1 text-xs text-[var(--muted)]">{note}</p>}
         </div>
         <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${toneStyles[tone] || toneStyles.default}`}>

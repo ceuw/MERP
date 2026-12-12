@@ -152,6 +152,7 @@ On first startup, the server seeds two owner accounts if they do not already exi
 - `pnpm dev` - start API with Node watch mode
 - `pnpm start` - start API with Node
 - `pnpm test` - run Node built-in tests (`node --test`)
+  - DB-backed integration tests run only when `MONGODB_URI_TEST` is set (use a separate test database).
 
 ### Client (`client/`)
 

@@ -108,7 +108,7 @@ Core ERP modules are implemented as usable MVP slices (auth, inventory, supplier
 
 ## Next Recommended Steps
 
-1. **Tests (deeper):** add DB-backed integration tests for oversell guard, order cancel/return restore, and purchase cancel reversal (current tests cover pure calc/smoke only).
+1. **Run DB-backed integration tests:** set `MONGODB_URI_TEST` to a test MongoDB and run `pnpm test` in `server/` (covers oversell guard, order cancel restore, purchase cancel reversal).
 2. **Dashboard refinement:** date-range filter + simple sales chart.
 3. **UI polish:** pagination, better forms/validation, desktop-friendly table views where useful.
 

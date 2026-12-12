@@ -1,0 +1,182 @@
+# Dial-Up Clothes ERP
+
+A minimal, mobile-first ERP web application for **Dial-Up Clothes**, a thrift and curated fashion retail business based in Bongaigaon, Assam, India.
+
+The system is being built to help the owners manage inventory, purchases, suppliers, sales, customers, expenses, and basic business reports from one place.
+
+## Current Status
+
+This repository contains the initial project foundation:
+
+- MERN project structure (`client/` + `server/`)
+- Express API with MongoDB/Mongoose connection
+- JWT authentication (login, protected routes, profile update)
+- Initial owner account seeding on first server start
+- Mobile-first React UI shell with bottom navigation on phones and sidebar on desktop
+- Dashboard placeholder and module placeholders for upcoming ERP sections
+
+Core ERP modules (inventory, purchases, orders, expenses, reports, etc.) are planned and scaffolded in the UI, but not fully implemented yet.
+
+## Tech Stack
+
+### Frontend
+- React (Vite)
+- Tailwind CSS
+- React Router
+- Axios
+- Lucide React icons
+- Recharts (installed for upcoming dashboard/report charts)
+
+### Backend
+- Node.js
+- Express
+- MongoDB + Mongoose
+- JWT (`jsonwebtoken`)
+- Password hashing (`bcryptjs`)
+- `dotenv`, `cors`, `morgan`
+
+## Project Structure
+
+```text
+MERP/
+  client/                 # React frontend (Vite)
+    src/
+      api/                # Axios client
+      components/         # Reusable UI components
+      context/            # Auth context
+      layouts/            # App layout (mobile-first)
+      pages/              # Route pages
+  server/                 # Express API
+    src/
+      config/             # Env and DB config
+      controllers/        # Route handlers
+      middleware/         # Auth and error handling
+      models/             # Mongoose models
+      routes/             # API routes
+      utils/              # Helpers (token, seeding, errors)
+  AGENTS.md               # Project instructions for agents
+  PLAN.md                 # Development roadmap
+  README.md
+  HANDOFF.md
+  CHANGELOG.md
+```
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 20+ (tested with Node 26)
+- pnpm
+- MongoDB running locally (or a MongoDB connection string)
+
+### 1. Install dependencies
+
+```bash
+cd server
+pnpm install
+
+cd ../client
+pnpm install
+```
+
+### 2. Configure environment variables
+
+Create `server/.env` from the example:
+
+```bash
+cp server/.env.example server/.env
+```
+
+On Windows PowerShell:
+
+```powershell
+Copy-Item server\.env.example server\.env
+```
+
+Review the values in `server/.env`:
+
+- `MONGODB_URI` - MongoDB connection string
+- `JWT_SECRET` - set a long random secret
+- `CLIENT_URL` - frontend URL (default `http://localhost:5173`)
+- `OWNER_1_*` / `OWNER_2_*` - initial owner accounts seeded on first run
+
+Optional client env (`client/.env`):
+
+```env
+# VITE_API_URL=http://localhost:5000/api
+```
+
+The Vite dev server proxies `/api` to `http://localhost:5000` by default.
+
+### 3. Run the app (development)
+
+Start the API:
+
+```bash
+cd server
+pnpm dev
+```
+
+Start the frontend (in another terminal):
+
+```bash
+cd client
+pnpm dev
+```
+
+Then open:
+
+- Frontend: http://localhost:5173
+- API health check: http://localhost:5000/api/health
+
+### 4. Default owner login (development seed)
+
+On first startup, the server seeds two owner accounts if they do not already exist (using values from `server/.env` / defaults):
+
+- `sidhartha@dialupclothes.com` / `ChangeMe123!`
+- `prithis@dialupclothes.com` / `ChangeMe123!`
+
+**Change these passwords immediately** in Settings or by setting secure values in `server/.env` before first run.
+
+## Available Scripts
+
+### Server (`server/`)
+
+- `pnpm dev` - start API with nodemon
+- `pnpm start` - start API with Node
+- `pnpm test` - placeholder (no automated tests configured yet)
+
+### Client (`client/`)
+
+- `pnpm dev` - start Vite dev server
+- `pnpm build` - production build
+- `pnpm preview` - preview production build
+- `pnpm lint` - run oxlint
+
+## API Overview (Current)
+
+Base URL: `/api`
+
+### Auth
+- `POST /api/auth/login` - login and receive JWT
+- `POST /api/auth/logout` - logout (requires auth)
+- `GET /api/auth/me` - current user (requires auth)
+- `PATCH /api/auth/profile` - update profile/password (requires auth)
+
+### System
+- `GET /api/health` - API health status
+
+Planned modules (per roadmap): products, suppliers, purchases, customers, orders, expenses, dashboard, reports.
+
+## Design Notes
+
+- **Mobile-first UI**: the app is designed primarily for phone use, with touch-friendly controls and a bottom navigation on small screens.
+- Desktop layout uses a sidebar and scales up cleanly.
+- Monetary values will be stored as integer paise (INR) in business modules (per project rules).
+
+## Documentation
+
+- `AGENTS.md` - working rules and product/engineering constraints
+- `PLAN.md` - phased development roadmap
+- `HANDOFF.md` - current implementation state and next steps
+- `CHANGELOG.md` - chronological change history

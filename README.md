@@ -149,9 +149,9 @@ On first startup, the server seeds two owner accounts if they do not already exi
 
 ### Server (`server/`)
 
-- `pnpm dev` - start API with nodemon
+- `pnpm dev` - start API with Node watch mode
 - `pnpm start` - start API with Node
-- `pnpm test` - placeholder (no automated tests configured yet)
+- `pnpm test` - run Node built-in tests (`node --test`)
 
 ### Client (`client/`)
 

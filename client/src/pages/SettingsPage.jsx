@@ -17,6 +17,7 @@ export default function SettingsPage() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
+  const currencyOptions = ['INR (₹)', 'USD ($)', 'EUR (€)', 'GBP (£)', 'AED (د.إ)', 'BDT (৳)', 'NPR (रू)'];
   const [businessName, setBusinessName] = useState(settings.businessName || '');
   const [location, setLocation] = useState(settings.location || '');
   const [currency, setCurrency] = useState(settings.currency || 'INR (₹)');
@@ -187,7 +188,10 @@ export default function SettingsPage() {
           </div>
           <div>
             <label className="label" htmlFor="currency">Currency</label>
-            <input id="currency" className="input" value={currency} onChange={(e) => setCurrency(e.target.value)} />
+            <select id="currency" className="input" value={currency} onChange={(e) => setCurrency(e.target.value)}>
+              {!currencyOptions.includes(currency) && currency && <option value={currency}>{currency}</option>}
+              {currencyOptions.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
           </div>
           {businessMessage && <div className="rounded-xl border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-[color-mix(in_srgb,var(--success)_10%,transparent)] px-4 py-3 text-sm text-[var(--success)]">{businessMessage}</div>}
           {businessError && <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-4 py-3 text-sm text-[var(--danger)]">{businessError}</div>}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Printer, Download } from 'lucide-react';
 import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import { api } from '../api/client.js';
 import { useBusiness } from '../context/BusinessContext.jsx';
 import { formatINRPaise } from '../utils/money.js';
@@ -12,152 +13,225 @@ function moneyRs(paise) {
   return `Rs. ${n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
+function safe(v, fallback = '-') {
+  const s = String(v ?? '').trim();
+  return s || fallback;
+}
+
 function buildInvoicePdf(order, settings) {
   const doc = new jsPDF({ unit: 'pt', format: 'a4' });
   const W = doc.internal.pageSize.getWidth();
   const H = doc.internal.pageSize.getHeight();
-  const M = 44;
-  const right = W - M;
-  let y = 44;
+  const M = 42;
+  const R = W - M;
+  const ink = [28, 28, 28];
+  const muted = [112, 112, 108];
+  const line = [228, 228, 223];
+  const accent = [201, 122, 74]; // warm terracotta
+  const paper = [252, 252, 250];
 
-  const business = settings.businessName || 'Business';
-  const location = settings.location || '';
-  const customerName = order.customerName || order.customer?.name || 'Walk-in customer';
-  const customerPhone = order.customerPhone || order.customer?.phone || '';
-  const customerAddress = order.customerAddress || order.customer?.address || '';
+  const business = safe(settings.businessName, 'Dial-Up Closet');
+  const location = safe(settings.location, '');
+  const customerName = safe(order.customerName || order.customer?.name, 'Walk-in customer');
+  const customerPhone = safe(order.customerPhone || order.customer?.phone, '');
+  const customerAddress = safe(order.customerAddress || order.customer?.address, '');
 
-  // Top accent
-  doc.setFillColor(31, 31, 31);
-  doc.rect(0, 0, W, 6, 'F');
+  // subtle page tone
+  doc.setFillColor(...paper);
+  doc.rect(0, 0, W, H, 'F');
+  // top accent
+  doc.setFillColor(...accent);
+  doc.rect(M, 34, 28, 2, 'F');
 
-  // Header
-  doc.setTextColor(28, 28, 28);
+  // Brand / invoice heading
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(20);
-  doc.text(business, M, y + 18);
+  doc.setFontSize(22);
+  doc.setTextColor(...ink);
+  doc.text(business, M, 62);
+
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
-  doc.setTextColor(110);
-  if (location) doc.text(location, M, y + 34);
+  doc.setTextColor(...muted);
+  if (location && location !== '-') doc.text(location, M, 78);
 
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(10);
-  doc.setTextColor(110);
-  doc.text('INVOICE', right, y + 10, { align: 'right' });
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(14);
-  doc.setTextColor(28, 28, 28);
-  doc.text(String(order.orderNumber || ''), right, y + 28, { align: 'right' });
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
-  doc.setTextColor(110);
-  doc.text(`Date: ${formatDate(order.orderDate)}`, right, y + 42, { align: 'right' });
+  doc.setTextColor(...muted);
+  doc.text('INVOICE', R, 50, { align: 'right' });
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(15);
+  doc.setTextColor(...ink);
+  doc.text(safe(order.orderNumber), R, 68, { align: 'right' });
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.setTextColor(...muted);
+  doc.text(`Issued ${formatDate(order.orderDate)}`, R, 84, { align: 'right' });
 
-  y += 62;
-  doc.setDrawColor(225);
-  doc.line(M, y, right, y);
+  // divider
+  let y = 102;
+  doc.setDrawColor(...line);
+  doc.line(M, y, R, y);
+
+  // Info grid
   y += 24;
+  const col1 = M;
+  const col2 = M + 185;
+  const col3 = M + 355;
+  const section = (title, x, yy) => {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.5);
+    doc.setTextColor(...muted);
+    doc.text(title.toUpperCase(), x, yy);
+  };
+  const lineText = (text, x, yy, opts = {}) => {
+    doc.setFont('helvetica', opts.bold ? 'bold' : 'normal');
+    doc.setFontSize(opts.size || 9.5);
+    doc.setTextColor(...(opts.color || ink));
+    const lines = doc.splitTextToSize(String(text || ''), opts.maxW || 160);
+    doc.text(lines, x, yy);
+    return lines.length;
+  };
 
-  // Meta columns
-  const col2 = M + 190;
-  const col3 = M + 360;
-  const label = (txt, x, yy) => { doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(120); doc.text(txt.toUpperCase(), x, yy); };
-  const value = (txt, x, yy, maxW = 160) => { doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(40); const lines = doc.splitTextToSize(String(txt || '-'), maxW); doc.text(lines, x, yy); return lines.length; };
+  section('Billed to', col1, y);
+  section('Order details', col2, y);
+  section('Payment', col3, y);
+  y += 16;
+  lineText(customerName, col1, y, { bold: true, maxW: 165 });
+  lineText(safe(order.channel), col2, y, { maxW: 150 });
+  lineText(safe(order.paymentStatus), col3, y, { maxW: 140, bold: true });
 
-  label('Billed to', M, y);
-  label('Order details', col2, y);
-  label('Payment', col3, y);
-  y += 14;
-  const l1 = value(customerName, M, y, 170);
-  value(order.channel || '-', col2, y, 150);
-  value(order.paymentStatus || '-', col3, y, 120);
-  y += 14;
-  if (customerPhone) value(customerPhone, M, y, 170);
-  value(`Order: ${order.status || '-'}`, col2, y, 150);
-  value(order.paymentMethod || '-', col3, y, 120);
-  y += 14;
-  if (customerAddress) {
-    const a = doc.splitTextToSize(customerAddress, 170);
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(90);
-    doc.text(a, M, y);
-    y += Math.max(0, (a.length - 1) * 12);
+  y += 15;
+  if (customerPhone && customerPhone !== '-') lineText(customerPhone, col1, y, { color: [70, 70, 68], maxW: 165 });
+  lineText(`Order status: ${safe(order.status)}`, col2, y, { color: [70, 70, 68], maxW: 150 });
+  lineText(`Method: ${safe(order.paymentMethod)}`, col3, y, { color: [70, 70, 68], maxW: 140 });
+
+  if (customerAddress && customerAddress !== '-') {
+    y += 15;
+    const addrLines = doc.splitTextToSize(customerAddress, 165);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(85, 85, 82);
+    doc.text(addrLines, col1, y);
+    y += (addrLines.length - 1) * 12;
   }
-  y += Math.max(10, (l1 - 1) * 12);
 
-  doc.setDrawColor(225);
-  doc.line(M, y, right, y);
-  y += 22;
-
-  // Table
-  const cols = { item: M, qty: right - 210, price: right - 120, total: right };
-  doc.setFillColor(248, 248, 246);
-  doc.rect(M, y - 12, right - M, 22, 'F');
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(95);
-  doc.text('ITEM', cols.item + 6, y + 2);
-  doc.text('QTY', cols.qty, y + 2, { align: 'right' });
-  doc.text('UNIT PRICE', cols.price, y + 2, { align: 'right' });
-  doc.text('AMOUNT', cols.total - 2, y + 2, { align: 'right' });
   y += 24;
+  doc.setDrawColor(...line);
+  doc.line(M, y, R, y);
 
-  (order.items || []).forEach((item) => {
-    if (y > H - 170) { doc.addPage(); y = 50; }
-    const name = String(item.productName || item.name || 'Item');
-    const nameLines = doc.splitTextToSize(name, cols.qty - cols.item - 36);
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(35);
-    doc.text(nameLines, cols.item + 6, y);
-    if (item.sku) {
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(130);
-      doc.text(String(item.sku), cols.item + 6, y + nameLines.length * 12);
-    }
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(45);
-    doc.text(String(item.quantity || 0), cols.qty, y, { align: 'right' });
-    doc.text(moneyRs(item.unitPricePaise ?? item.sellingPricePaise ?? 0), cols.price, y, { align: 'right' });
-    doc.setTextColor(30);
-    doc.text(moneyRs(item.lineTotalPaise ?? ((item.quantity || 0) * (item.unitPricePaise ?? 0))), cols.total - 2, y, { align: 'right' });
-    y += Math.max(18, nameLines.length * 12) + (item.sku ? 14 : 8);
-    doc.setDrawColor(236);
-    doc.line(M, y - 4, right, y - 4);
+  // Items table
+  const body = (order.items || []).map((item) => {
+    const name = safe(item.productName || item.name, 'Item');
+    const sku = item.sku ? `\n${item.sku}` : '';
+    return [
+      name + sku,
+      String(item.quantity || 0),
+      moneyRs(item.unitPricePaise ?? item.sellingPricePaise ?? 0),
+      moneyRs(item.lineTotalPaise ?? ((item.quantity || 0) * (item.unitPricePaise ?? 0))),
+    ];
+  });
+
+  autoTable(doc, {
+    startY: y + 14,
+    margin: { left: M, right: M },
+    head: [['Item', 'Qty', 'Unit price', 'Amount']],
+    body: body.length ? body : [['No items', '', '', '']],
+    theme: 'plain',
+    styles: {
+      font: 'helvetica',
+      fontSize: 9.5,
+      textColor: [45, 45, 43],
+      cellPadding: { top: 10, right: 6, bottom: 10, left: 6 },
+      lineColor: [235, 235, 231],
+      lineWidth: { bottom: 0.5 },
+      valign: 'top',
+      overflow: 'linebreak',
+    },
+    headStyles: {
+      fillColor: [248, 247, 244],
+      textColor: [100, 100, 96],
+      fontStyle: 'bold',
+      fontSize: 7.8,
+      cellPadding: { top: 9, right: 6, bottom: 9, left: 6 },
+      lineWidth: { bottom: 0.7 },
+      lineColor: [216, 216, 211],
+    },
+    columnStyles: {
+      0: { cellWidth: 'auto' },
+      1: { cellWidth: 42, halign: 'right' },
+      2: { cellWidth: 95, halign: 'right' },
+      3: { cellWidth: 95, halign: 'right', textColor: [28, 28, 28], fontStyle: 'normal' },
+    },
+    didParseCell: (data) => {
+      // make SKU line muted (jsPDF-autotable doesn't support rich text; keep simple)
+      if (data.section === 'body' && data.column.index === 0) {
+        data.cell.styles.fontSize = 9.5;
+      }
+    },
   });
 
   // Totals
-  y += 14;
-  const tx = right - 200;
-  const vx = right - 2;
-  const row = (name, val, opts = {}) => {
-    doc.setFont('helvetica', opts.bold ? 'bold' : 'normal');
-    doc.setFontSize(opts.bold ? 11 : 9.5);
-    doc.setTextColor(opts.muted ? 110 : 35);
-    doc.text(name, tx, y);
-    doc.setTextColor(opts.bold ? 20 : 35);
-    doc.text(val, vx, y, { align: 'right' });
-    y += opts.bold ? 20 : 16;
-  };
-  row('Subtotal', moneyRs(order.subtotalPaise || 0), { muted: true });
-  row('Discount', `- ${moneyRs(order.discountPaise || 0)}`, { muted: true });
-  row('Shipping', moneyRs(order.shippingPaise || 0), { muted: true });
-  doc.setDrawColor(210); doc.line(tx, y - 8, vx, y - 8);
-  row('Total', moneyRs(order.totalPaise || 0), { bold: true });
-  row('Amount paid', moneyRs(order.amountPaidPaise || 0), { muted: true });
-  row('Balance due', moneyRs(order.dueAmountPaise || 0), { muted: true });
+  let ty = (doc.lastAutoTable?.finalY || y + 40) + 22;
+  if (ty > H - 170) { doc.addPage(); ty = 50; }
+  const totalsX = R - 210;
+  const valuesX = R;
+  const totalRows = [
+    ['Subtotal', moneyRs(order.subtotalPaise || 0), false],
+    ['Discount', `- ${moneyRs(order.discountPaise || 0)}`, false],
+    ['Shipping', moneyRs(order.shippingPaise || 0), false],
+    ['Total', moneyRs(order.totalPaise || 0), true],
+    ['Amount paid', moneyRs(order.amountPaidPaise || 0), false],
+    ['Balance due', moneyRs(order.dueAmountPaise || 0), false],
+  ];
+
+  totalRows.forEach(([labelText, valueText, isTotal]) => {
+    if (isTotal) {
+      doc.setDrawColor(...line);
+      doc.line(totalsX, ty - 10, valuesX, ty - 10);
+      doc.setDrawColor(...accent);
+      doc.line(totalsX, ty + 8, valuesX, ty + 8);
+    }
+    doc.setFont('helvetica', isTotal ? 'bold' : 'normal');
+    doc.setFontSize(isTotal ? 11 : 9.2);
+    doc.setTextColor(...(isTotal ? ink : muted));
+    doc.text(labelText, totalsX, ty);
+    doc.setTextColor(...ink);
+    doc.text(valueText, valuesX, ty, { align: 'right' });
+    ty += isTotal ? 24 : 16;
+  });
 
   // Notes
   if (order.notes) {
-    y += 10;
-    if (y > H - 100) { doc.addPage(); y = 50; }
-    doc.setDrawColor(225); doc.line(M, y, right, y); y += 16;
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(120);
-    doc.text('NOTES', M, y); y += 13;
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(70);
-    const lines = doc.splitTextToSize(String(order.notes), right - M);
-    doc.text(lines, M, y);
+    let ny = ty + 10;
+    if (ny > H - 110) { doc.addPage(); ny = 50; }
+    doc.setDrawColor(...line);
+    doc.line(M, ny, R, ny);
+    ny += 18;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); doc.setTextColor(...muted);
+    doc.text('NOTES', M, ny);
+    ny += 14;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9.2); doc.setTextColor(75, 75, 72);
+    const noteLines = doc.splitTextToSize(String(order.notes), R - M);
+    doc.text(noteLines, M, ny);
   }
 
   // Footer
-  doc.setDrawColor(230);
-  doc.line(M, H - 40, right, H - 40);
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(140);
-  doc.text(`${business} • ${order.orderNumber || ''}`, M, H - 26);
-  doc.text('Thank you for your business', right, H - 26, { align: 'right' });
+  const footerY = H - 34;
+  doc.setDrawColor(...line);
+  doc.line(M, footerY - 12, R, footerY - 12);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.setTextColor(135, 135, 130);
+  doc.text(`${business}`, M, footerY);
+  doc.text('Thank you for your business.', R, footerY, { align: 'right' });
+
+  // page numbers
+  const pageCount = doc.getNumberOfPages();
+  for (let i = 1; i <= pageCount; i++) {
+    doc.setPage(i);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(150);
+    doc.text(`Page ${i} of ${pageCount}`, W / 2, H - 18, { align: 'center' });
+  }
 
   return doc;
 }
@@ -197,6 +271,7 @@ export default function InvoicePage() {
   const customerName = order.customerName || order.customer?.name || 'Walk-in customer';
   const customerPhone = order.customerPhone || order.customer?.phone || '';
   const customerAddress = order.customerAddress || order.customer?.address || '';
+  const due = Number(order.dueAmountPaise || 0);
 
   return (
     <div>
@@ -208,63 +283,71 @@ export default function InvoicePage() {
         </div>
       </div>
 
-      <div className="max-w-3xl mx-auto bg-white text-[#1c1c1c] border border-[#e7e7e3] rounded-2xl shadow-sm print:shadow-none print:border-0 print:rounded-none overflow-hidden" id="invoice">
-        <div className="h-1.5 bg-[#1f1f1f]" />
+      <div className="max-w-3xl mx-auto bg-[#fcfcfa] text-[#1c1c1c] border border-[#e7e7e2] rounded-[20px] shadow-sm print:shadow-none print:border-0 print:rounded-none overflow-hidden" id="invoice">
+        <div className="h-[3px] bg-[#c97a4a]" />
         <div className="p-6 sm:p-10">
-          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-6 pb-6 border-b border-[#e8e8e4]">
-            <div>
-              <p className="text-[11px] font-semibold tracking-[0.22em] uppercase text-[#8a8a86]">Invoice</p>
-              <h1 className="mt-3 text-2xl sm:text-[28px] font-semibold tracking-tight text-[#1c1c1c]">{settings.businessName}</h1>
-              {settings.location && <p className="mt-2 text-sm text-[#6f6f6b]">{settings.location}</p>}
+          {/* Header */}
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-8 pb-7 border-b border-[#e4e4df]">
+            <div className="max-w-sm">
+              <p className="text-[11px] font-semibold tracking-[0.24em] uppercase text-[#8a8a85]">{settings.businessName}</p>
+              <h1 className="mt-4 text-[30px] sm:text-[38px] leading-none font-semibold tracking-[-0.02em] text-[#1c1c1c]">Invoice</h1>
+              {settings.location && <p className="mt-4 text-sm leading-6 text-[#6f6f6a]">{settings.location}</p>}
             </div>
             <div className="sm:text-right">
-              <p className="text-lg font-semibold text-[#1c1c1c]">{order.orderNumber}</p>
-              <p className="mt-1 text-sm text-[#6f6f6b]">{formatDate(order.orderDate)}</p>
-              <div className="mt-3 inline-flex items-center gap-2">
-                <span className="px-2.5 py-1 rounded-md bg-[#f5f5f2] text-[#4f4f4b] text-xs font-medium">{order.paymentStatus}</span>
+              <p className="text-sm font-medium text-[#1c1c1c]">{order.orderNumber}</p>
+              <p className="mt-2 text-sm text-[#6f6f6a]">Issued {formatDate(order.orderDate)}</p>
+              <div className="mt-4 flex sm:justify-end gap-2 flex-wrap">
+                <span className="px-2.5 py-1 rounded-full bg-[#f2efeb] text-[#7a5a45] text-[11px] font-medium">{order.paymentStatus}</span>
+                <span className="px-2.5 py-1 rounded-full bg-[#f3f3f1] text-[#5f5f5b] text-[11px] font-medium">{order.status}</span>
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 py-6 border-b border-[#e8e8e4]">
+          {/* Details */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-7 py-7 border-b border-[#e4e4df]">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8a8a86]">Billed to</p>
-              <p className="mt-2 text-sm font-medium text-[#1c1c1c]">{customerName}</p>
-              {customerPhone && <p className="mt-1 text-sm text-[#666]">{customerPhone}</p>}
-              {customerAddress && <p className="mt-1 text-sm text-[#666] whitespace-pre-line">{customerAddress}</p>}
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8a8a85]">Billed to</p>
+              <p className="mt-3 text-[15px] font-medium text-[#1c1c1c]">{customerName}</p>
+              {customerPhone && <p className="mt-1.5 text-sm text-[#666661]">{customerPhone}</p>}
+              {customerAddress && <p className="mt-1.5 text-sm text-[#666661] whitespace-pre-line leading-6">{customerAddress}</p>}
             </div>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8a8a86]">Order details</p>
-              <p className="mt-2 text-sm text-[#666]"><span className="text-[#8a8a86]">Channel</span> <span className="text-[#1c1c1c] ml-1">{order.channel || '-'}</span></p>
-              <p className="mt-1.5 text-sm text-[#666]"><span className="text-[#8a8a86]">Status</span> <span className="text-[#1c1c1c] ml-1">{order.status || '-'}</span></p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8a8a85]">Order</p>
+              <div className="mt-3 space-y-1.5 text-sm">
+                <p className="text-[#6f6f6a]">Channel <span className="text-[#1c1c1c] ml-1">{order.channel || '-'}</span></p>
+                <p className="text-[#6f6f6a]">Order no. <span className="text-[#1c1c1c] ml-1">{order.orderNumber || '-'}</span></p>
+              </div>
             </div>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8a8a86]">Payment</p>
-              <p className="mt-2 text-sm text-[#666]"><span className="text-[#8a8a86]">Method</span> <span className="text-[#1c1c1c] ml-1">{order.paymentMethod || '-'}</span></p>
-              <p className="mt-1.5 text-sm text-[#666]"><span className="text-[#8a8a86]">Balance due</span> <span className="text-[#1c1c1c] ml-1 font-medium">{formatINRPaise(order.dueAmountPaise || 0)}</span></p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8a8a85]">Payment</p>
+              <div className="mt-3 space-y-1.5 text-sm">
+                <p className="text-[#6f6f6a]">Method <span className="text-[#1c1c1c] ml-1">{order.paymentMethod || '-'}</span></p>
+                <p className="text-[#6f6f6a]">Balance due <span className={`ml-1 font-medium ${due > 0 ? 'text-[#a85d3a]' : 'text-[#1c1c1c]'}`}>{formatINRPaise(due)}</span></p>
+              </div>
             </div>
           </div>
 
-          <div className="py-6">
+          {/* Items */}
+          <div className="py-7">
             <div className="overflow-x-auto">
-              <table className="w-full text-sm border-collapse">
+              <table className="w-full text-sm border-collapse min-w-[520px]">
                 <thead>
-                  <tr className="border-b border-[#dcdcd8]">
-                    <th className="py-3 pr-4 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7f7f7b]">Item</th>
-                    <th className="py-3 px-3 text-right text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7f7f7b]">Qty</th>
-                    <th className="py-3 px-3 text-right text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7f7f7b]">Unit price</th>
-                    <th className="py-3 pl-3 text-right text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7f7f7b]">Amount</th>
+                  <tr className="border-b border-[#d8d8d3]">
+                    <th className="py-3 pr-4 text-left text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7f7f7a]">Item</th>
+                    <th className="py-3 px-3 text-right text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7f7f7a]">Qty</th>
+                    <th className="py-3 px-3 text-right text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7f7f7a]">Unit price</th>
+                    <th className="py-3 pl-3 text-right text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7f7f7a]">Amount</th>
                   </tr>
                 </thead>
                 <tbody>
                   {(order.items || []).map((item, idx) => (
-                    <tr key={idx} className="border-b border-[#ececea] align-top">
+                    <tr key={idx} className="border-b border-[#ebebE7] align-top">
                       <td className="py-4 pr-4">
-                        <p className="font-medium text-[#1c1c1c]">{item.productName || item.name}</p>
-                        {item.sku && <p className="mt-1 text-xs text-[#8a8a86]">{item.sku}</p>}
+                        <p className="font-medium text-[#1f1f1d]">{item.productName || item.name}</p>
+                        {item.sku && <p className="mt-1 text-xs tracking-[0.02em] text-[#8a8a85]">{item.sku}</p>}
                       </td>
-                      <td className="py-4 px-3 text-right text-[#444] tabular-nums">{item.quantity}</td>
-                      <td className="py-4 px-3 text-right text-[#444] tabular-nums">{formatINRPaise(item.unitPricePaise ?? item.sellingPricePaise ?? 0)}</td>
+                      <td className="py-4 px-3 text-right text-[#555551] tabular-nums">{item.quantity}</td>
+                      <td className="py-4 px-3 text-right text-[#555551] tabular-nums">{formatINRPaise(item.unitPricePaise ?? item.sellingPricePaise ?? 0)}</td>
                       <td className="py-4 pl-3 text-right font-medium text-[#1c1c1c] tabular-nums">{formatINRPaise(item.lineTotalPaise ?? ((item.quantity || 0) * (item.unitPricePaise ?? 0)))}</td>
                     </tr>
                   ))}
@@ -273,30 +356,38 @@ export default function InvoicePage() {
             </div>
           </div>
 
+          {/* Totals */}
           <div className="flex justify-end">
-            <div className="w-full sm:w-[320px] space-y-2.5">
-              <div className="flex justify-between gap-6 text-sm"><span className="text-[#6f6f6b]">Subtotal</span><span className="text-[#333] tabular-nums">{formatINRPaise(order.subtotalPaise || 0)}</span></div>
-              <div className="flex justify-between gap-6 text-sm"><span className="text-[#6f6f6b]">Discount</span><span className="text-[#333] tabular-nums">- {formatINRPaise(order.discountPaise || 0)}</span></div>
-              <div className="flex justify-between gap-6 text-sm"><span className="text-[#6f6f6b]">Shipping</span><span className="text-[#333] tabular-nums">{formatINRPaise(order.shippingPaise || 0)}</span></div>
-              <div className="flex justify-between gap-6 border-t border-[#dcdcd8] pt-3 mt-3">
-                <span className="text-sm font-semibold text-[#1c1c1c]">Total</span>
-                <span className="text-base font-semibold text-[#1c1c1c] tabular-nums">{formatINRPaise(order.totalPaise || 0)}</span>
+            <div className="w-full sm:w-[320px]">
+              <div className="space-y-2.5 text-sm">
+                <div className="flex justify-between gap-6"><span className="text-[#6f6f6a]">Subtotal</span><span className="text-[#333330] tabular-nums">{formatINRPaise(order.subtotalPaise || 0)}</span></div>
+                <div className="flex justify-between gap-6"><span className="text-[#6f6f6a]">Discount</span><span className="text-[#333330] tabular-nums">- {formatINRPaise(order.discountPaise || 0)}</span></div>
+                <div className="flex justify-between gap-6"><span className="text-[#6f6f6a]">Shipping</span><span className="text-[#333330] tabular-nums">{formatINRPaise(order.shippingPaise || 0)}</span></div>
               </div>
-              <div className="flex justify-between gap-6 text-sm"><span className="text-[#6f6f6b]">Amount paid</span><span className="text-[#333] tabular-nums">{formatINRPaise(order.amountPaidPaise || 0)}</span></div>
-              <div className="flex justify-between gap-6 text-sm"><span className="text-[#6f6f6b]">Balance due</span><span className="text-[#1c1c1c] font-medium tabular-nums">{formatINRPaise(order.dueAmountPaise || 0)}</span></div>
+              <div className="mt-4 pt-4 border-t border-[#d8d8d3] flex justify-between gap-6 items-baseline">
+                <span className="text-sm font-semibold text-[#1c1c1c]">Total</span>
+                <span className="text-xl font-semibold tracking-tight text-[#1c1c1c] tabular-nums">{formatINRPaise(order.totalPaise || 0)}</span>
+              </div>
+              <div className="mt-3 space-y-2 text-sm">
+                <div className="flex justify-between gap-6"><span className="text-[#6f6f6a]">Amount paid</span><span className="text-[#333330] tabular-nums">{formatINRPaise(order.amountPaidPaise || 0)}</span></div>
+                <div className="flex justify-between gap-6"><span className="text-[#6f6f6a]">Balance due</span><span className={`font-medium tabular-nums ${due > 0 ? 'text-[#a85d3a]' : 'text-[#1c1c1c]'}`}>{formatINRPaise(order.dueAmountPaise || 0)}</span></div>
+              </div>
             </div>
           </div>
 
           {order.notes && (
-            <div className="mt-8 pt-5 border-t border-[#e8e8e4]">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8a8a86]">Notes</p>
-              <p className="mt-2 text-sm text-[#5f5f5b] whitespace-pre-line leading-6">{order.notes}</p>
+            <div className="mt-8 pt-6 border-t border-[#e4e4df]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8a8a85]">Notes</p>
+              <p className="mt-3 text-sm text-[#5f5f5a] whitespace-pre-line leading-6 max-w-2xl">{order.notes}</p>
             </div>
           )}
 
-          <div className="mt-10 pt-5 border-t border-[#e8e8e4] flex flex-col sm:flex-row gap-2 sm:items-center sm:justify-between text-xs text-[#8a8a86]">
-            <p>{settings.businessName}</p>
-            <p>Thank you for your business.</p>
+          <div className="mt-10 pt-5 border-t border-[#e4e4df] flex flex-col sm:flex-row gap-2 sm:items-end sm:justify-between">
+            <div>
+              <p className="text-sm font-medium text-[#1c1c1c]">{settings.businessName}</p>
+              {settings.location && <p className="mt-1 text-xs text-[#8a8a85]">{settings.location}</p>}
+            </div>
+            <p className="text-xs text-[#8a8a85]">Thank you for your business.</p>
           </div>
         </div>
       </div>

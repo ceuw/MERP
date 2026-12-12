@@ -47,8 +47,8 @@ export default function DashboardPage() {
     { icon: ShoppingCart, label: 'Orders', value: s ? String(s.totalOrders) : '—', note: 'Sales orders' },
     { icon: Package, label: 'Products', value: s ? String(s.totalProducts) : '—', note: 'Active items' },
     { icon: AlertTriangle, label: 'Low Stock', value: s ? String(s.lowStockCount) : '—', note: 'Needs attention', tone: 'warn' },
-    { icon: Receipt, label: 'Payables', value: s ? formatINRPaise(s.outstandingPayablesPaise) : '—', note: 'Owed to suppliers' },
-    { icon: TrendingUp, label: 'Gross Profit', value: s ? formatINRPaise(s.grossProfitPaise) : '—', note: 'Revenue minus COGS' },
+    { icon: Receipt, label: 'Expenses', value: s ? formatINRPaise(s.totalExpensesPaise || 0) : '—', note: 'Operating expenses' },
+    { icon: TrendingUp, label: 'Net Profit', value: s ? formatINRPaise(s.netProfitPaise || 0) : '—', note: 'Gross profit minus expenses' },
   ];
 
   return (

@@ -35,13 +35,17 @@ and this project aims to follow [Semantic Versioning](https://semver.org/) when 
 - Dashboard summary MVP:
   - Backend `/api/dashboard/summary` endpoint (sales, orders, products, low stock, gross profit, receivables/payables, recent records).
   - Dashboard UI wired to real backend summary.
+- Expenses MVP:
+  - `Expense` model + CRUD API with category/date filters and totals.
+  - Mobile-first Expenses screen (add/edit/delete).
+  - Dashboard wired for operating expenses and net operating profit.
 
 ### Changed
 - Updated `AGENTS.md` and `PLAN.md` to explicitly prioritize a mobile-first UI for phone usage.
 - Replaced server dev script from `nodemon` to `node --watch`.
 
 ### Notes
-- Remaining modules: expenses, richer reports/CSV exports, deeper dashboard/reporting, and test/polish pass.
+- Remaining: richer reports/CSV exports, dashboard chart/date filters, and test/polish pass.
 - Product images are URL-based for now (no file upload yet).
 - Stock-affecting operations use Mongo transactions when available; standalone Mongo falls back to non-transactional updates.
 - No automated tests are configured yet beyond placeholder script.

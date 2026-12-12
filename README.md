@@ -18,9 +18,10 @@ This repository contains the initial ERP foundation and working core business mo
 - **Purchases (MVP)**: record supplier purchases with line items, payment status/method, and automatic stock updates
 - **Customers (MVP)**: customer directory CRUD (guest sales still supported)
 - **Orders/Sales (MVP)**: create orders with backend totals, cost snapshots, stock deduction, status/payment updates, cancel/return stock restoration
-- **Dashboard (MVP)**: backend summary for sales/orders/products/low stock/gross profit/payables + recent orders/purchases
+- **Expenses (MVP)**: record operating expenses with category/date filters and totals
+- **Dashboard (MVP)**: backend summary for sales/orders/products/low stock/expenses/net profit + recent orders/purchases
 
-Remaining modules (expenses, richer reports/CSV, UI polish/testing) are planned next.
+Remaining modules (richer reports/CSV, UI polish/testing) are planned next.
 
 ## Tech Stack
 
@@ -203,13 +204,21 @@ Base URL: `/api`
 - `GET /api/orders/:id` - order details
 - `PATCH /api/orders/:id` - update status/payment/notes (cancel/return restores stock)
 
+### Expenses
+- `GET /api/expenses/meta` - categories/payment methods
+- `GET /api/expenses` - list expenses (filters + total)
+- `POST /api/expenses` - create expense
+- `GET /api/expenses/:id` - expense details
+- `PATCH /api/expenses/:id` - update expense
+- `DELETE /api/expenses/:id` - delete expense
+
 ### Dashboard
 - `GET /api/dashboard/summary` - business summary + recent orders/purchases
 
 ### System
 - `GET /api/health` - API health status
 
-Planned next modules (per roadmap): expenses, richer reports/CSV exports, more UI polish/tests.
+Planned next: richer reports/CSV exports, more UI polish/tests.
 
 ## Design Notes
 

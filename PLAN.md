@@ -1,11 +1,11 @@
 
 # PLAN.md
 
-# Dial-Up Clothes ERP — Development Roadmap
+# Dial-Up Closet ERP — Development Roadmap
 
 ## Project Goal
 
-Build a minimal, modern MERN-based ERP for Dial-Up Clothes.
+Build a minimal, modern MERN-based ERP for Dial-Up Closet.
 
 The initial release should provide the owners with a centralized platform to manage inventory, purchasing, sales, customers, expenses and basic financial reporting.
 

@@ -1,6 +1,6 @@
-# Dial-Up Clothes ERP
+# Dial-Up Closet ERP
 
-A minimal, mobile-first ERP web application for **Dial-Up Clothes**, a thrift and curated fashion retail business based in Bongaigaon, Assam, India.
+A minimal, mobile-first ERP web application for **Dial-Up Closet**, a thrift and curated fashion retail business based in Bongaigaon, Assam, India.
 
 The system is being built to help the owners manage inventory, purchases, suppliers, sales, customers, expenses, and basic business reports from one place.
 
@@ -140,8 +140,8 @@ Then open:
 
 On first startup, the server seeds two owner accounts if they do not already exist (using values from `server/.env` / defaults):
 
-- `sidhartha@dialupclothes.com` / `ChangeMe123!`
-- `prithis@dialupclothes.com` / `ChangeMe123!`
+- `sidhartha@dialupcloset.com` / `ChangeMe123!`
+- `prithis@dialupcloset.com` / `ChangeMe123!`
 
 **Change these passwords immediately** in Settings or by setting secure values in `server/.env` before first run.
 

@@ -1,7 +1,7 @@
 {
   "name": "server",
   "version": "1.0.0",
-  "description": "Dial-Up Clothes ERP API",
+  "description": "Dial-Up Closet ERP API",
   "main": "src/server.js",
   "scripts": {
     "dev": "node --watch src/server.js",

@@ -78,7 +78,7 @@ export default function AppLayout() {
             <Store size={18} />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold tracking-tight leading-tight">Dial-Up Clothes</p>
+            <p className="text-sm font-semibold tracking-tight leading-tight">Dial-Up Closet</p>
             <p className="text-[11px] text-[var(--muted)] leading-tight">ERP</p>
           </div>
         </div>
@@ -119,7 +119,7 @@ export default function AppLayout() {
               <Store size={16} />
             </div>
             <div className="min-w-0 md:hidden">
-              <p className="text-sm font-semibold tracking-tight truncate">Dial-Up Clothes</p>
+              <p className="text-sm font-semibold tracking-tight truncate">Dial-Up Closet</p>
             </div>
             <div className="hidden md:block min-w-0">
               <p className="text-sm text-[var(--muted)] truncate">

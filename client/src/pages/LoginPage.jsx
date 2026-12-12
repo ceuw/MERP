@@ -39,7 +39,7 @@ export default function LoginPage() {
           <div className="mx-auto mb-4 w-14 h-14 rounded-2xl bg-[#1f1f1f] text-white flex items-center justify-center">
             <Store size={26} />
           </div>
-          <p className="text-sm font-medium tracking-wide text-[var(--muted)] uppercase">Dial-Up Clothes</p>
+          <p className="text-sm font-medium tracking-wide text-[var(--muted)] uppercase">Dial-Up Closet</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--text)]">Welcome back</h1>
           <p className="mt-2 text-sm text-[var(--muted)]">
             Sign in to manage your business.
@@ -57,7 +57,7 @@ export default function LoginPage() {
                 type="email"
                 autoComplete="email"
                 className="input"
-                placeholder="you@dialupclothes.com"
+                placeholder="you@dialupcloset.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -93,7 +93,7 @@ export default function LoginPage() {
         </div>
 
         <p className="mt-6 text-center text-xs text-[var(--muted)]">
-          Internal ERP for Dial-Up Clothes owners.
+          Internal ERP for Dial-Up Closet owners.
         </p>
       </div>
     </div>

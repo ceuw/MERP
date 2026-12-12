@@ -11,12 +11,12 @@ export const env = {
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
   owner1: {
     name: process.env.OWNER_1_NAME || 'Sidhartha Sutradhar',
-    email: process.env.OWNER_1_EMAIL || 'sidhartha@dialupclothes.com',
+    email: process.env.OWNER_1_EMAIL || 'sidhartha@dialupcloset.com',
     password: process.env.OWNER_1_PASSWORD || 'ChangeMe123!',
   },
   owner2: {
     name: process.env.OWNER_2_NAME || 'Prithis Banik',
-    email: process.env.OWNER_2_EMAIL || 'prithis@dialupclothes.com',
+    email: process.env.OWNER_2_EMAIL || 'prithis@dialupcloset.com',
     password: process.env.OWNER_2_PASSWORD || 'ChangeMe123!',
   },
 };

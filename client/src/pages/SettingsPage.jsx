@@ -127,7 +127,7 @@ export default function SettingsPage() {
         <dl className="mt-4 space-y-3 text-sm">
           <div className="flex justify-between gap-4">
             <dt className="text-[var(--muted)]">Business name</dt>
-            <dd className="font-medium text-[var(--text)]">Dial-Up Clothes</dd>
+            <dd className="font-medium text-[var(--text)]">Dial-Up Closet</dd>
           </div>
           <div className="flex justify-between gap-4">
             <dt className="text-[var(--muted)]">Location</dt>

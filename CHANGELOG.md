@@ -8,7 +8,7 @@ and this project aims to follow [Semantic Versioning](https://semver.org/) when 
 ## [Unreleased]
 
 ### Added
-- Initial MERN project foundation for Dial-Up Clothes ERP (`client/` + `server/`).
+- Initial MERN project foundation for Dial-Up Closet ERP (`client/` + `server/`).
 - Server configuration with Express, MongoDB/Mongoose connection, environment variable support, and centralized error handling.
 - JWT authentication API (`login`, `logout`, `me`, `profile` update) with protected route middleware.
 - `User` model with bcrypt password hashing and owner-role support.

@@ -22,7 +22,7 @@ export function createApp() {
   }
 
   app.get('/', (req, res) => {
-    res.json({ name: 'Dial-Up Clothes ERP API', status: 'running' });
+    res.json({ name: 'Dial-Up Closet ERP API', status: 'running' });
   });
 
   app.use('/api', routes);

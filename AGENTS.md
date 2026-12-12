@@ -1,17 +1,17 @@
 
 # AGENTS.md
 
-# Dial-Up Clothes — ERP System
+# Dial-Up Closet — ERP System
 
 ## 1. Project Overview
 
-Build a modern, minimalistic ERP (Enterprise Resource Planning) web application for **Dial-Up Clothes**, a small thrift and curated fashion retail business.
+Build a modern, minimalistic ERP (Enterprise Resource Planning) web application for **Dial-Up Closet**, a small thrift and curated fashion retail business.
 
 The application must be practical, lightweight, maintainable, and easy to use. Avoid unnecessary enterprise-level complexity.
 
 ### Business Information
 
-- Business Name: Dial-Up Clothes
+- Business Name: Dial-Up Closet
 - Owners: Sidhartha Sutradhar & Prithis Banik
 - Business Structure: Partnership
 - Business Model: B2C E-commerce
@@ -33,7 +33,7 @@ Create a centralized business management system that allows the owners to manage
 5. Basic business finances.
 6. Business performance and reports.
 
-The ERP should initially serve the internal business operations of Dial-Up Clothes.
+The ERP should initially serve the internal business operations of Dial-Up Closet.
 
 Do not build a customer-facing e-commerce storefront in this phase.
 

@@ -53,7 +53,7 @@ export default function DashboardPage() {
 
   return (
     <div>
-      <PageHeader title="Dashboard" subtitle="A quick look at how Dial-Up Clothes is doing." />
+      <PageHeader title="Dashboard" subtitle="A quick look at how Dial-Up Closet is doing." />
 
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
         {stats.map((item) => <StatCard key={item.label} {...item} />)}

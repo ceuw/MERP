@@ -12,7 +12,7 @@ import reportRoutes from './reportRoutes.js';
 const router = Router();
 
 router.get('/health', (req, res) => {
-  res.json({ status: 'ok', service: 'dialup-erp-api' });
+  res.json({ status: 'ok', service: 'dialup-closet-api' });
 });
 
 router.use('/auth', authRoutes);

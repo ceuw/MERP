@@ -9,7 +9,7 @@ export default function ModulePlaceholder({ title, subtitle, icon: Icon, nextSte
         title={`${title} is being set up`}
         description={
           nextStep ||
-          `This module is part of the Dial-Up Clothes ERP roadmap and will be built next. The layout is ready so you can see how it fits.`
+          `This module is part of the Dial-Up Closet ERP roadmap and will be built next. The layout is ready so you can see how it fits.`
         }
         action={
           Icon ? (

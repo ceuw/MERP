@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import PageHeader from '../components/PageHeader.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
+import { useBusiness } from '../context/BusinessContext.jsx';
 import { api } from '../api/client.js';
 
 export default function SettingsPage() {
   const { user, refreshUser } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const { settings, refreshBusinessSettings } = useBusiness();
   const [name, setName] = useState(user?.name || '');
   const [email, setEmail] = useState(user?.email || '');
   const [currentPassword, setCurrentPassword] = useState('');
@@ -14,6 +16,19 @@ export default function SettingsPage() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+
+  const [businessName, setBusinessName] = useState(settings.businessName || '');
+  const [location, setLocation] = useState(settings.location || '');
+  const [currency, setCurrency] = useState(settings.currency || 'INR (₹)');
+  const [savingBusiness, setSavingBusiness] = useState(false);
+  const [businessMessage, setBusinessMessage] = useState('');
+  const [businessError, setBusinessError] = useState('');
+
+  useEffect(() => {
+    setBusinessName(settings.businessName || '');
+    setLocation(settings.location || '');
+    setCurrency(settings.currency || 'INR (₹)');
+  }, [settings.businessName, settings.location, settings.currency]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -35,6 +50,26 @@ export default function SettingsPage() {
       setError(err.message || 'Could not update profile');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleBusinessSubmit = async (e) => {
+    e.preventDefault();
+    setBusinessMessage('');
+    setBusinessError('');
+    setSavingBusiness(true);
+    try {
+      await api.patch('/settings/business', {
+        businessName: businessName.trim(),
+        location: location.trim(),
+        currency: currency.trim(),
+      });
+      await refreshBusinessSettings();
+      setBusinessMessage('Business settings updated.');
+    } catch (err) {
+      setBusinessError(err.message || 'Could not update business settings');
+    } finally {
+      setSavingBusiness(false);
     }
   };
 
@@ -106,7 +141,7 @@ export default function SettingsPage() {
           </div>
 
           {message && (
-            <div className="rounded-xl border border-[#d7eadf] bg-[#f3faf6] px-4 py-3 text-sm text-[var(--success)]">
+            <div className="rounded-xl border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-[color-mix(in_srgb,var(--success)_10%,transparent)] px-4 py-3 text-sm text-[var(--success)]">
               {message}
             </div>
           )}
@@ -140,20 +175,28 @@ export default function SettingsPage() {
 
       <div className="card p-5 sm:p-6 max-w-2xl mt-4">
         <h2 className="text-base font-semibold text-[var(--text)]">Business</h2>
-        <dl className="mt-4 space-y-3 text-sm">
-          <div className="flex justify-between gap-4">
-            <dt className="text-[var(--muted)]">Business name</dt>
-            <dd className="font-medium text-[var(--text)]">Dial-Up Closet</dd>
+        <p className="mt-1 text-sm text-[var(--muted)]">Update business details shown across the ERP.</p>
+        <form onSubmit={handleBusinessSubmit} className="mt-5 space-y-4">
+          <div>
+            <label className="label" htmlFor="businessName">Business name</label>
+            <input id="businessName" className="input" value={businessName} onChange={(e) => setBusinessName(e.target.value)} required />
           </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-[var(--muted)]">Location</dt>
-            <dd className="font-medium text-[var(--text)] text-right">Bongaigaon, Assam, India</dd>
+          <div>
+            <label className="label" htmlFor="location">Location</label>
+            <input id="location" className="input" value={location} onChange={(e) => setLocation(e.target.value)} />
           </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-[var(--muted)]">Currency</dt>
-            <dd className="font-medium text-[var(--text)]">INR (₹)</dd>
+          <div>
+            <label className="label" htmlFor="currency">Currency</label>
+            <input id="currency" className="input" value={currency} onChange={(e) => setCurrency(e.target.value)} />
           </div>
-        </dl>
+          {businessMessage && <div className="rounded-xl border border-[color-mix(in_srgb,var(--success)_30%,transparent)] bg-[color-mix(in_srgb,var(--success)_10%,transparent)] px-4 py-3 text-sm text-[var(--success)]">{businessMessage}</div>}
+          {businessError && <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-4 py-3 text-sm text-[var(--danger)]">{businessError}</div>}
+          <div className="pt-2">
+            <button type="submit" className="btn btn-primary w-full sm:w-auto" disabled={savingBusiness}>
+              {savingBusiness ? 'Saving...' : 'Save business settings'}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );

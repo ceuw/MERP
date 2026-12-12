@@ -5,6 +5,7 @@ import PageHeader from '../components/PageHeader.jsx';
 import { api } from '../api/client.js';
 import { formatINRPaise } from '../utils/money.js';
 import { formatDate, toDateInputValue } from '../utils/date.js';
+import { useBusiness } from '../context/BusinessContext.jsx';
 
 function StatCard({ icon: Icon, label, value, note, tone = 'default' }) {
   const toneStyles = { default: 'bg-[var(--surface-muted)] text-[var(--text)]', accent: 'bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] text-[var(--accent)]', warn: 'bg-[#fff8e8] text-[#a06a12]' };
@@ -25,6 +26,7 @@ function StatCard({ icon: Icon, label, value, note, tone = 'default' }) {
 }
 
 export default function DashboardPage() {
+  const { settings } = useBusiness();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [from, setFrom] = useState('');
@@ -63,7 +65,7 @@ export default function DashboardPage() {
 
   return (
     <div>
-      <PageHeader title="Dashboard" subtitle="A quick look at how Dial-Up Closet is doing." />
+      <PageHeader title="Dashboard" subtitle={`A quick look at how ${settings.businessName} is doing.`} />
 
       <div className="card p-4 mb-4">
         <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3 items-end">

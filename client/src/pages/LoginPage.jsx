@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Store } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useBusiness } from '../context/BusinessContext.jsx';
 
 export default function LoginPage() {
   const { login, isAuthenticated } = useAuth();
+  const { settings } = useBusiness();
   const navigate = useNavigate();
   const location = useLocation();
   const from = location.state?.from?.pathname || '/';
@@ -39,7 +41,7 @@ export default function LoginPage() {
           <div className="mx-auto mb-4 w-14 h-14 rounded-2xl bg-[var(--primary)] text-[var(--primary-contrast)] flex items-center justify-center">
             <Store size={26} />
           </div>
-          <p className="text-sm font-medium tracking-wide text-[var(--muted)] uppercase">Dial-Up Closet</p>
+          <p className="text-sm font-medium tracking-wide text-[var(--muted)] uppercase">{settings.businessName}</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--text)]">Welcome back</h1>
           <p className="mt-2 text-sm text-[var(--muted)]">
             Sign in to manage your business.
@@ -93,7 +95,7 @@ export default function LoginPage() {
         </div>
 
         <p className="mt-6 text-center text-xs text-[var(--muted)]">
-          Internal ERP for Dial-Up Closet owners.
+          Internal ERP for {settings.businessName} owners.
         </p>
       </div>
     </div>

@@ -46,6 +46,9 @@ and this project aims to follow [Semantic Versioning](https://semver.org/) when 
   - Report endpoints for profit overview, sales by date/channel, best sellers, inventory valuation, and expenses by category.
   - CSV export (`format=csv`) for report endpoints.
   - Mobile-first Reports page with date range filter and CSV downloads.
+- Theme & settings:
+  - Dark/light theme toggle (dark default), persisted locally.
+  - Business settings (name/location/currency) editable in Settings and shown across app.
 - Dashboard refinement:
   - Date-range filter for dashboard summary.
   - Sales-by-day chart (Recharts) on dashboard.

@@ -171,6 +171,10 @@ Base URL: `/api`
 - `GET /api/auth/me` - current user (requires auth)
 - `PATCH /api/auth/profile` - update profile/password (requires auth)
 
+### Settings
+- `GET /api/settings/business` - get business settings
+- `PATCH /api/settings/business` - update business name/location/currency (requires auth)
+
 ### Products / Inventory
 - `GET /api/products` - list products (search, category, status, stock filters, pagination)
 - `GET /api/products/meta` - product categories/statuses

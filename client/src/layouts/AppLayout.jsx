@@ -19,6 +19,7 @@ import {
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
+import { useBusiness } from '../context/BusinessContext.jsx';
 
 const navItems = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -57,6 +58,7 @@ function NavIconLink({ to, label, icon: Icon, onClick, end }) {
 export default function AppLayout() {
   const { user, logout } = useAuth();
   const { isDark, toggleTheme } = useTheme();
+  const { settings } = useBusiness();
   const navigate = useNavigate();
   const location = useLocation();
   const [moreOpen, setMoreOpen] = useState(false);
@@ -82,7 +84,7 @@ export default function AppLayout() {
             <Store size={18} />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold tracking-tight leading-tight">Dial-Up Closet</p>
+            <p className="text-sm font-semibold tracking-tight leading-tight">{settings.businessName}</p>
             <p className="text-[11px] text-[var(--muted)] leading-tight">ERP</p>
           </div>
         </div>
@@ -123,7 +125,7 @@ export default function AppLayout() {
               <Store size={16} />
             </div>
             <div className="min-w-0 md:hidden">
-              <p className="text-sm font-semibold tracking-tight truncate">Dial-Up Closet</p>
+              <p className="text-sm font-semibold tracking-tight truncate">{settings.businessName}</p>
             </div>
             <div className="hidden md:block min-w-0">
               <p className="text-sm text-[var(--muted)] truncate">

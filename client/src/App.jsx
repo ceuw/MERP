@@ -7,6 +7,7 @@ import InventoryPage from './pages/InventoryPage.jsx';
 import PurchasesPage from './pages/PurchasesPage.jsx';
 import SuppliersPage from './pages/SuppliersPage.jsx';
 import OrdersPage from './pages/OrdersPage.jsx';
+import InvoicePage from './pages/InvoicePage.jsx';
 import CustomersPage from './pages/CustomersPage.jsx';
 import ExpensesPage from './pages/ExpensesPage.jsx';
 import ReportsPage from './pages/ReportsPage.jsx';
@@ -25,6 +26,7 @@ export default function App() {
           <Route path="purchases" element={<PurchasesPage />} />
           <Route path="suppliers" element={<SuppliersPage />} />
           <Route path="orders" element={<OrdersPage />} />
+          <Route path="orders/:id/invoice" element={<InvoicePage />} />
           <Route path="customers" element={<CustomersPage />} />
           <Route path="expenses" element={<ExpensesPage />} />
           <Route path="reports" element={<ReportsPage />} />

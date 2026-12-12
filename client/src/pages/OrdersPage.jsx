@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Plus, Search, X, Trash2, ShoppingCart } from 'lucide-react';
+import { Plus, Search, X, Trash2, ShoppingCart, FileText } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import PageHeader from '../components/PageHeader.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import { api } from '../api/client.js';
@@ -322,6 +323,7 @@ function OrderDetailModal({ order, onClose, onSaved }) {
             {error && <div className="rounded-xl border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-4 py-3 text-sm text-[var(--danger)]">{error}</div>}
             <div className="flex flex-col-reverse sm:flex-row gap-3">
               <button type="button" className="btn btn-secondary w-full sm:w-auto" onClick={onClose}>Close</button>
+              <Link to={`/orders/${order._id}/invoice`} className="btn btn-secondary w-full sm:w-auto"><FileText size={16} /><span>Invoice</span></Link>
               <button type="button" className="btn btn-primary w-full sm:w-auto" onClick={save} disabled={saving}>{saving ? 'Saving...' : 'Update order'}</button>
             </div>
           </div>

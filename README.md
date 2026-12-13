@@ -257,3 +257,46 @@ The Vite dev server proxies /api to the backend, so you can expose one tunnel fo
 3. In another terminal: cloudflared tunnel --url http://localhost:5173
 
 Open the generated https://*.trycloudflare.com URL on your phone.
+
+## Deploy on Render
+
+Deploy as **two services**: a backend Web Service and a frontend Static Site.
+
+### 1) Backend (Web Service)
+- **Root Directory:** server
+- **Build Command:** pnpm install
+- **Start Command:** pnpm start
+- **Environment Variables:**
+  - NODE_ENV=production
+  - MONGODB_URI=<your MongoDB Atlas URI>
+  - JWT_SECRET=<long random secret>
+  - JWT_EXPIRES_IN=7d
+  - CLIENT_URL=https://<your-frontend>.onrender.com
+  - OWNER_1_NAME=...
+  - OWNER_1_EMAIL=...
+  - OWNER_1_PASSWORD=... (min 8 chars)
+  - OWNER_2_NAME=...
+  - OWNER_2_EMAIL=...
+  - OWNER_2_PASSWORD=... (min 8 chars)
+
+> Do not set PORT manually on Render (Render provides it).
+
+### 2) Frontend (Static Site)
+- **Root Directory:** client
+- **Build Command:** pnpm install && pnpm run build
+- **Publish Directory:** dist
+- **Environment Variable:**
+  - VITE_API_URL=https://<your-backend>.onrender.com/api
+
+After changing frontend env vars, rebuild the static site.
+
+### 3) SPA rewrite (fix refresh 404)
+In the frontend Static Site on Render, add a Redirect/Rewrite rule:
+- **Source:** /*
+- **Destination:** /index.html
+- **Action:** Rewrite
+
+This prevents "Not Found" when refreshing routes like /inventory.
+
+### 4) MongoDB Atlas
+Render uses dynamic outbound IPs. In Atlas **Network Access**, allow  .0.0.0/0 (or configure appropriate access) so the Render backend can connect.

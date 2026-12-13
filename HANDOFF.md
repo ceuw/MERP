@@ -2,10 +2,11 @@
 
 ## Current Status
 
-**Phase:** 8 (Reports) MVP slice complete  
-**Date:** 2026-04-04
+**Phase:** 8 (Reports) + accounting MVP slice complete  
+**Date:** 2026-04-04  
+**Branch:** `feat/accounting-features` (local working branch for this task)
 
-Core ERP modules are implemented as usable MVP slices (auth, inventory, suppliers, purchases, customers, orders, expenses, dashboard, reports). The app is mobile-first and runnable.
+Core ERP modules are implemented as usable MVP slices (auth, inventory, suppliers, purchases, customers, orders, expenses, dashboard, reports). Accounting-focused reporting was added (summary, receivables/payables, ledger, payment-method breakdown). The app is mobile-first and runnable.
 
 ## What Was Completed
 
@@ -92,9 +93,20 @@ Core ERP modules are implemented as usable MVP slices (auth, inventory, supplier
 - Added mobile-first Expenses screen (add/edit/delete, category/search filters, total).
 - Dashboard now includes operating expenses and net operating profit.
 
+### Accounting (MVP slice)
+- Added accounting-focused report endpoints:
+  - `GET /api/reports/accounting-summary` (period P&L + cash flow + balance snapshot)
+  - `GET /api/reports/receivables` (outstanding customer dues, CSV)
+  - `GET /api/reports/payables` (outstanding supplier dues, CSV)
+  - `GET /api/reports/ledger` (derived cash-in/cash-out register, CSV)
+  - `GET /api/reports/payment-methods` (payment method breakdown, CSV)
+- Added mobile-first **Accounting** page (`/accounting`) showing P&L, cash flow, balance snapshot, receivables/payables due lists, and ledger.
+- Dashboard summary now includes net cash flow, cash in/out, receivables, and payables.
+
 ## Verified
 
-- `server`: `node --check` passed for key entry files.
+- `server`: `node --check` passed for key entry files/controllers/routes touched in this slice.
+- `server`: `node --test` passed (6 pass, 0 fail, 1 skipped DB-backed test without `MONGODB_URI_TEST`).
 - `client`: `pnpm run build` succeeds (production build generated).
 
 ## Not Implemented Yet (Next Phases)

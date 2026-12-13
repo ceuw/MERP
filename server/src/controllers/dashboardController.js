@@ -2,6 +2,7 @@ import { Order } from '../models/Order.js';
 import { Product } from '../models/Product.js';
 import { Purchase } from '../models/Purchase.js';
 import { Expense } from '../models/Expense.js';
+import { CapitalEntry } from '../models/CapitalEntry.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
 function parseRange(query) {
@@ -96,6 +97,20 @@ export const getDashboardSummary = asyncHandler(async (req, res) => {
     { $group: { _id: null, totalExpensesPaise: { $sum: '$amountPaise' } } },
   ]);
 
+  const [orderPaymentsAgg] = await Order.aggregate([
+    { $match: { ...orderMatch, status: { $nin: ['Cancelled'] } } },
+    { $group: { _id: null, totalPaise: { $sum: '$amountPaidPaise' } } },
+  ]);
+  const [purchasePaymentsAgg] = await Purchase.aggregate([
+    { $match: { ...purchaseMatch, status: { $ne: 'Cancelled' } } },
+    { $group: { _id: null, totalPaise: { $sum: '$amountPaidPaise' } } },
+  ]);
+  const capitalMatch = from && to ? { date: { $gte: from, $lte: to } } : {};
+  const capitalAgg = await CapitalEntry.aggregate([
+    { $match: capitalMatch },
+    { $group: { _id: '$type', totalPaise: { $sum: '$amountPaise' } } },
+  ]);
+
   const salesByDate = await Order.aggregate([
     { $match: { ...orderMatch, status: { $nin: ['Cancelled'] } } },
     { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$orderDate' } }, salesPaise: { $sum: '$totalPaise' } } },
@@ -109,6 +124,12 @@ export const getDashboardSummary = asyncHandler(async (req, res) => {
   const grossProfitPaise = revenuePaise - cogs;
   const totalExpensesPaise = expenseAgg?.totalExpensesPaise || 0;
   const netProfitPaise = grossProfitPaise - totalExpensesPaise;
+
+  const capitalInPaise = capitalAgg.find((r) => r._id === 'capital_in')?.totalPaise || 0;
+  const capitalOutPaise = capitalAgg.find((r) => r._id === 'capital_out')?.totalPaise || 0;
+  const cashInPaise = (orderPaymentsAgg?.totalPaise || 0) + capitalInPaise;
+  const cashOutPaise = (purchasePaymentsAgg?.totalPaise || 0) + totalExpensesPaise + capitalOutPaise;
+  const netCashFlowPaise = cashInPaise - cashOutPaise;
 
   const recentOrders = await Order.find().sort({ orderDate: -1, createdAt: -1 }).limit(5).select('orderNumber customerName totalPaise status paymentStatus orderDate channel');
   const recentPurchases = await Purchase.find().sort({ purchaseDate: -1, createdAt: -1 }).limit(5).select('purchaseNumber supplierName totalAmountPaise paymentStatus purchaseDate dueAmountPaise');
@@ -124,6 +145,9 @@ export const getDashboardSummary = asyncHandler(async (req, res) => {
       cogsPaise: cogs,
       totalExpensesPaise,
       netProfitPaise,
+      netCashFlowPaise,
+      cashInPaise,
+      cashOutPaise,
       outstandingReceivablesPaise: receivablesAgg?.outstandingReceivablesPaise || 0,
       outstandingPayablesPaise: purchaseAgg?.outstandingPayablesPaise || 0,
     },

@@ -57,10 +57,13 @@ export default function DashboardPage() {
   const stats = [
     { icon: IndianRupee, label: 'Total Sales', value: s ? formatINRPaise(s.totalSalesPaise) : '—', note: 'Excl. cancelled/returns', tone: 'accent' },
     { icon: ShoppingCart, label: 'Orders', value: s ? String(s.totalOrders) : '—', note: 'Sales orders' },
+    { icon: TrendingUp, label: 'Net Profit', value: s ? formatINRPaise(s.netProfitPaise || 0) : '—', note: 'Gross profit minus expenses' },
+    { icon: IndianRupee, label: 'Net Cash Flow', value: s ? formatINRPaise(s.netCashFlowPaise || 0) : '—', note: 'Money in minus money out' },
+    { icon: Receipt, label: 'Expenses', value: s ? formatINRPaise(s.totalExpensesPaise || 0) : '—', note: 'Operating expenses' },
     { icon: Package, label: 'Products', value: s ? String(s.totalProducts) : '—', note: 'Active items' },
     { icon: AlertTriangle, label: 'Low Stock', value: s ? String(s.lowStockCount) : '—', note: 'Needs attention', tone: 'warn' },
-    { icon: Receipt, label: 'Expenses', value: s ? formatINRPaise(s.totalExpensesPaise || 0) : '—', note: 'Operating expenses' },
-    { icon: TrendingUp, label: 'Net Profit', value: s ? formatINRPaise(s.netProfitPaise || 0) : '—', note: 'Gross profit minus expenses' },
+    { icon: IndianRupee, label: 'Receivables', value: s ? formatINRPaise(s.outstandingReceivablesPaise || 0) : '—', note: 'Customers owe you' },
+    { icon: IndianRupee, label: 'Payables', value: s ? formatINRPaise(s.outstandingPayablesPaise || 0) : '—', note: 'You owe suppliers' },
   ];
 
   return (

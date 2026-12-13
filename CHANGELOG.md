@@ -59,6 +59,14 @@ and this project aims to follow [Semantic Versioning](https://semver.org/) when 
 - Dashboard refinement:
   - Date-range filter for dashboard summary.
   - Sales-by-day chart (Recharts) on dashboard.
+- Accounting features:
+  - Accounting summary report API (`/api/reports/accounting-summary`) combining P&L, cash flow, receivables/payables, inventory value, and owner capital for a selected period.
+  - Receivables report/API (`/api/reports/receivables`) listing orders with outstanding customer dues (CSV export).
+  - Payables report/API (`/api/reports/payables`) listing purchases with outstanding supplier dues (CSV export).
+  - Ledger report/API (`/api/reports/ledger`) with unified cash-in/cash-out transaction register derived from orders, purchases, expenses, and capital entries (CSV export).
+  - Payment method breakdown report/API (`/api/reports/payment-methods`) for order payments, purchase payments, and expenses (CSV export).
+  - Mobile-first Accounting page with P&L, cash flow, balance snapshot, outstanding dues lists, and ledger view.
+  - Dashboard now includes net cash flow, receivables, and payables summary cards.
 
 ### Changed
 - Updated `AGENTS.md` and `PLAN.md` to explicitly prioritize a mobile-first UI for phone usage.

@@ -21,6 +21,7 @@ This repository contains the initial ERP foundation and working core business mo
 - **Expenses (MVP)**: record operating expenses with category/date filters and totals
 - **Dashboard (MVP)**: backend summary for sales/orders/products/low stock/expenses/net profit + recent orders/purchases
 - **Reports (MVP)**: profit overview, sales by channel, best sellers, expenses by category, inventory valuation + CSV export
+- **Accounting (MVP)**: accounting summary (P&L/cash/balances), receivables & payables due lists, ledger (cash in/out register), payment-method breakdown + CSV exports
 
 Remaining: deeper UI polish/testing, charts/date-range dashboard refinements, and a few safety hardening flows.
 

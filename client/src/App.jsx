@@ -11,6 +11,7 @@ import InvoicePage from './pages/InvoicePage.jsx';
 import CustomersPage from './pages/CustomersPage.jsx';
 import ExpensesPage from './pages/ExpensesPage.jsx';
 import CapitalPage from './pages/CapitalPage.jsx';
+import AccountingPage from './pages/AccountingPage.jsx';
 import ReportsPage from './pages/ReportsPage.jsx';
 import SettingsPage from './pages/SettingsPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
@@ -31,6 +32,7 @@ export default function App() {
           <Route path="customers" element={<CustomersPage />} />
           <Route path="expenses" element={<ExpensesPage />} />
           <Route path="capital" element={<CapitalPage />} />
+          <Route path="accounting" element={<AccountingPage />} />
           <Route path="reports" element={<ReportsPage />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>

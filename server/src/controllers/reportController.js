@@ -2,6 +2,7 @@ import { Order } from '../models/Order.js';
 import { Product } from '../models/Product.js';
 import { Expense } from '../models/Expense.js';
 import { Purchase } from '../models/Purchase.js';
+import { CapitalEntry } from '../models/CapitalEntry.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
 function parseDateRange(query) {
@@ -146,24 +147,33 @@ export const getCashFlow = asyncHandler(async (req, res) => {
     { $match: { orderDate: { $gte: from, $lte: to }, status: { $nin: ['Cancelled'] } } },
     { $group: { _id: null, totalPaise: { $sum: '$amountPaidPaise' }, count: { $sum: 1 } } },
   ]);
-
   const [purchaseAgg] = await Purchase.aggregate([
     { $match: { purchaseDate: { $gte: from, $lte: to }, status: { $ne: 'Cancelled' } } },
     { $group: { _id: null, totalPaise: { $sum: '$amountPaidPaise' }, count: { $sum: 1 } } },
   ]);
-
   const [expenseAgg] = await Expense.aggregate([
     { $match: { date: { $gte: from, $lte: to } } },
     { $group: { _id: null, totalPaise: { $sum: '$amountPaise' }, count: { $sum: 1 } } },
   ]);
+  const [capitalInAgg] = await CapitalEntry.aggregate([
+    { $match: { date: { $gte: from, $lte: to }, type: 'capital_in' } },
+    { $group: { _id: null, totalPaise: { $sum: '$amountPaise' }, count: { $sum: 1 } } },
+  ]);
+  const [capitalOutAgg] = await CapitalEntry.aggregate([
+    { $match: { date: { $gte: from, $lte: to }, type: 'capital_out' } },
+    { $group: { _id: null, totalPaise: { $sum: '$amountPaise' }, count: { $sum: 1 } } },
+  ]);
 
-  const cashInPaise = orderAgg?.[0]?.totalPaise || 0;
+  const orderPaymentsPaise = orderAgg?.[0]?.totalPaise || 0;
+  const capitalInPaise = capitalInAgg?.[0]?.totalPaise || 0;
+  const cashInPaise = orderPaymentsPaise + capitalInPaise;
   const purchasePaymentsPaise = purchaseAgg?.[0]?.totalPaise || 0;
   const expensePaymentsPaise = expenseAgg?.[0]?.totalPaise || 0;
-  const cashOutPaise = purchasePaymentsPaise + expensePaymentsPaise;
+  const capitalOutPaise = capitalOutAgg?.[0]?.totalPaise || 0;
+  const cashOutPaise = purchasePaymentsPaise + expensePaymentsPaise + capitalOutPaise;
   const netCashFlowPaise = cashInPaise - cashOutPaise;
 
-  const [orderByDay, purchaseByDay, expenseByDay] = await Promise.all([
+  const [orderByDay, purchaseByDay, expenseByDay, capitalInByDay, capitalOutByDay] = await Promise.all([
     Order.aggregate([
       { $match: { orderDate: { $gte: from, $lte: to }, status: { $nin: ['Cancelled'] } } },
       { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$orderDate' } }, inPaise: { $sum: '$amountPaidPaise' } } },
@@ -176,42 +186,65 @@ export const getCashFlow = asyncHandler(async (req, res) => {
       { $match: { date: { $gte: from, $lte: to } } },
       { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$date' } }, expenseOutPaise: { $sum: '$amountPaise' } } },
     ]),
+    CapitalEntry.aggregate([
+      { $match: { date: { $gte: from, $lte: to }, type: 'capital_in' } },
+      { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$date' } }, capitalInPaise: { $sum: '$amountPaise' } } },
+    ]),
+    CapitalEntry.aggregate([
+      { $match: { date: { $gte: from, $lte: to }, type: 'capital_out' } },
+      { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$date' } }, capitalOutPaise: { $sum: '$amountPaise' } } },
+    ]),
   ]);
 
   const byDate = new Map();
-  for (const r of orderByDay) byDate.set(r._id, { ...(byDate.get(r._id) || {}), date: r._id, inPaise: r.inPaise });
-  for (const r of purchaseByDay) byDate.set(r._id, { ...(byDate.get(r._id) || { date: r._id }), date: r._id, purchaseOutPaise: r.purchaseOutPaise });
-  for (const r of expenseByDay) byDate.set(r._id, { ...(byDate.get(r._id) || { date: r._id }), date: r._id, expenseOutPaise: r.expenseOutPaise });
+  const ensure = (d) => { if (!byDate.has(d)) byDate.set(d, { date: d }); return byDate.get(d); };
+  for (const r of orderByDay) ensure(r._id).inPaise = r.inPaise;
+  for (const r of purchaseByDay) ensure(r._id).purchaseOutPaise = r.purchaseOutPaise;
+  for (const r of expenseByDay) ensure(r._id).expenseOutPaise = r.expenseOutPaise;
+  for (const r of capitalInByDay) ensure(r._id).capitalInPaise = r.capitalInPaise;
+  for (const r of capitalOutByDay) ensure(r._id).capitalOutPaise = r.capitalOutPaise;
 
   const items = Array.from(byDate.values())
-    .map((r) => ({
-      date: r.date,
-      inPaise: r.inPaise || 0,
-      purchaseOutPaise: r.purchaseOutPaise || 0,
-      expenseOutPaise: r.expenseOutPaise || 0,
-      outPaise: (r.purchaseOutPaise || 0) + (r.expenseOutPaise || 0),
-      netPaise: (r.inPaise || 0) - ((r.purchaseOutPaise || 0) + (r.expenseOutPaise || 0)),
-    }))
+    .map((r) => {
+      const inPaise = (r.inPaise || 0) + (r.capitalInPaise || 0);
+      const outPaise = (r.purchaseOutPaise || 0) + (r.expenseOutPaise || 0) + (r.capitalOutPaise || 0);
+      return {
+        date: r.date,
+        orderInPaise: r.inPaise || 0,
+        capitalInPaise: r.capitalInPaise || 0,
+        inPaise,
+        purchaseOutPaise: r.purchaseOutPaise || 0,
+        expenseOutPaise: r.expenseOutPaise || 0,
+        capitalOutPaise: r.capitalOutPaise || 0,
+        outPaise,
+        netPaise: inPaise - outPaise,
+      };
+    })
     .sort((a, b) => a.date.localeCompare(b.date));
 
   const report = {
     from, to,
+    orderPaymentsPaise,
+    capitalInPaise,
     cashInPaise,
     purchasePaymentsPaise,
     expensePaymentsPaise,
+    capitalOutPaise,
     cashOutPaise,
     netCashFlowPaise,
     counts: {
       orders: orderAgg?.[0]?.count || 0,
       purchases: purchaseAgg?.[0]?.count || 0,
       expenses: expenseAgg?.[0]?.count || 0,
+      capitalIn: capitalInAgg?.[0]?.count || 0,
+      capitalOut: capitalOutAgg?.[0]?.count || 0,
     },
     items,
   };
 
   if (req.query.format === 'csv') {
-    return sendCsv(res, 'cash-flow.csv', ['date', 'cashIn', 'purchasePayments', 'expensePayments', 'cashOut', 'netCashFlow'],
-      items.map((i) => ({ date: i.date, cashIn: paiseToRupees(i.inPaise), purchasePayments: paiseToRupees(i.purchaseOutPaise), expensePayments: paiseToRupees(i.expenseOutPaise), cashOut: paiseToRupees(i.outPaise), netCashFlow: paiseToRupees(i.netPaise) })));
+    return sendCsv(res, 'cash-flow.csv', ['date', 'orderPayments', 'capitalIn', 'cashIn', 'purchasePayments', 'expensePayments', 'capitalOut', 'cashOut', 'netCashFlow'],
+      items.map((i) => ({ date: i.date, orderPayments: paiseToRupees(i.orderInPaise), capitalIn: paiseToRupees(i.capitalInPaise), cashIn: paiseToRupees(i.inPaise), purchasePayments: paiseToRupees(i.purchaseOutPaise), expensePayments: paiseToRupees(i.expenseOutPaise), capitalOut: paiseToRupees(i.capitalOutPaise), cashOut: paiseToRupees(i.outPaise), netCashFlow: paiseToRupees(i.netPaise) })));
   }
 
   res.json({ report });

@@ -122,15 +122,17 @@ export default function ReportsPage() {
         </div>
       </Section>
 
-      <Section title="Cash flow" subtitle="Actual money in/out for the selected period (order payments received, purchase payments made, expenses)." onDownload={() => downloadCsv('/reports/cash-flow', range, 'cash-flow.csv')}>
+      <Section title="Cash flow" subtitle="Actual money in/out for the selected period (order payments, capital, purchases, expenses)." onDownload={() => downloadCsv('/reports/cash-flow', range, 'cash-flow.csv')}>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <Stat label="Cash in" value={toRupee(cashFlow?.cashInPaise)} />
+          <Stat label="Order payments in" value={toRupee(cashFlow?.orderPaymentsPaise ?? cashFlow?.cashInPaise)} />
+          <Stat label="Capital in" value={toRupee(cashFlow?.capitalInPaise)} />
           <Stat label="Purchase payments" value={toRupee(cashFlow?.purchasePaymentsPaise)} />
           <Stat label="Expense payments" value={toRupee(cashFlow?.expensePaymentsPaise)} />
+          <Stat label="Capital out" value={toRupee(cashFlow?.capitalOutPaise)} />
           <Stat label="Net cash flow" value={toRupee(cashFlow?.netCashFlowPaise)} />
         </div>
         <div className="mt-4 text-xs text-[var(--muted)]">
-          Based on recorded payments (not invoice totals). Net = cash in - purchase payments - expenses.
+          Based on recorded payments/entries. Net = (order payments + capital in) - (purchase payments + expenses + capital out).
         </div>
       </Section>
 

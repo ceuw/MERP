@@ -42,6 +42,9 @@ and this project aims to follow [Semantic Versioning](https://semver.org/) when 
 - Purchase safety hardening:
   - Purchase cancel endpoint/UI with stock reversal guard (prevents negative stock / double reversal).
   - Cancelled purchases excluded from dashboard payables.
+- Capital tracking:
+  - Capital in/out entries (owner investment/withdrawal) with list/create/delete API and UI page.
+  - Cash flow report now includes capital in/out.
 - Cash flow report:
   - Cash in/out/net cash flow based on order payments, purchase payments, and expenses (with CSV export).
 - Reports MVP:

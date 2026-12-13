@@ -222,6 +222,11 @@ Base URL: `/api`
 ### Dashboard
 - `GET /api/dashboard/summary` - business summary + recent orders/purchases
 
+### Capital
+- `GET /api/capital` - list capital entries (filters: type, from, to)
+- `POST /api/capital` - create capital entry
+- `DELETE /api/capital/:id` - delete capital entry
+
 ### Reports
 - `GET /api/reports/profit-overview` - revenue/COGS/gross/net profit (supports `from`, `to`, `format=csv`)
 - `GET /api/reports/sales-by-date`

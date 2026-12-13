@@ -15,6 +15,7 @@ import {
   Store,
   Sun,
   Moon,
+  Wallet,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -29,6 +30,7 @@ const navItems = [
   { to: '/suppliers', label: 'Suppliers', icon: Truck },
   { to: '/customers', label: 'Customers', icon: Users },
   { to: '/expenses', label: 'Expenses', icon: Receipt },
+  { to: '/capital', label: 'Capital', icon: Wallet },
   { to: '/reports', label: 'Reports', icon: BarChart3 },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];

@@ -60,23 +60,26 @@ export default function ReportsPage() {
   const [best, setBest] = useState([]);
   const [expenseCats, setExpenseCats] = useState([]);
   const [valuation, setValuation] = useState(null);
+  const [cashFlow, setCashFlow] = useState(null);
 
   const load = async () => {
     setLoading(true); setError('');
     const params = { from, to };
     try {
-      const [p, c, b, e, v] = await Promise.all([
+      const [p, c, b, e, v, cf] = await Promise.all([
         api.get('/reports/profit-overview', { params }),
         api.get('/reports/sales-by-channel', { params }),
         api.get('/reports/best-sellers', { params }),
         api.get('/reports/expenses-by-category', { params }),
         api.get('/reports/inventory-valuation'),
+        api.get('/reports/cash-flow', { params }),
       ]);
       setProfit(p.data.report);
       setChannels(c.data.items || []);
       setBest(b.data.items || []);
       setExpenseCats(e.data.items || []);
       setValuation(v.data);
+      setCashFlow(cf.data.report);
     } catch (err) {
       setError(err.message || 'Could not load reports');
     } finally {
@@ -116,6 +119,18 @@ export default function ReportsPage() {
           <Stat label="Expenses" value={toRupee(profit?.expensesPaise)} />
           <Stat label="Net profit" value={toRupee(profit?.netProfitPaise)} />
           <Stat label="Orders" value={String(profit?.orders || 0)} />
+        </div>
+      </Section>
+
+      <Section title="Cash flow" subtitle="Actual money in/out for the selected period (order payments received, purchase payments made, expenses)." onDownload={() => downloadCsv('/reports/cash-flow', range, 'cash-flow.csv')}>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <Stat label="Cash in" value={toRupee(cashFlow?.cashInPaise)} />
+          <Stat label="Purchase payments" value={toRupee(cashFlow?.purchasePaymentsPaise)} />
+          <Stat label="Expense payments" value={toRupee(cashFlow?.expensePaymentsPaise)} />
+          <Stat label="Net cash flow" value={toRupee(cashFlow?.netCashFlowPaise)} />
+        </div>
+        <div className="mt-4 text-xs text-[var(--muted)]">
+          Based on recorded payments (not invoice totals). Net = cash in - purchase payments - expenses.
         </div>
       </Section>
 

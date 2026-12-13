@@ -42,6 +42,8 @@ and this project aims to follow [Semantic Versioning](https://semver.org/) when 
 - Purchase safety hardening:
   - Purchase cancel endpoint/UI with stock reversal guard (prevents negative stock / double reversal).
   - Cancelled purchases excluded from dashboard payables.
+- Cash flow report:
+  - Cash in/out/net cash flow based on order payments, purchase payments, and expenses (with CSV export).
 - Reports MVP:
   - Report endpoints for profit overview, sales by date/channel, best sellers, inventory valuation, and expenses by category.
   - CSV export (`format=csv`) for report endpoints.

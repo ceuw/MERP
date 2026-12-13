@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getProfitOverview, getSalesByDate, getSalesByChannel, getBestSellers, getInventoryValuation, getExpensesByCategory } from '../controllers/reportController.js';
+import { getProfitOverview, getSalesByDate, getSalesByChannel, getBestSellers, getInventoryValuation, getExpensesByCategory, getCashFlow } from '../controllers/reportController.js';
 import { protect } from '../middleware/auth.js';
 
 const router = Router();
@@ -10,4 +10,5 @@ router.get('/sales-by-channel', getSalesByChannel);
 router.get('/best-sellers', getBestSellers);
 router.get('/inventory-valuation', getInventoryValuation);
 router.get('/expenses-by-category', getExpensesByCategory);
+router.get('/cash-flow', getCashFlow);
 export default router;

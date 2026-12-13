@@ -1,6 +1,7 @@
 import { Order } from '../models/Order.js';
 import { Product } from '../models/Product.js';
 import { Expense } from '../models/Expense.js';
+import { Purchase } from '../models/Purchase.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
 function parseDateRange(query) {
@@ -136,4 +137,82 @@ export const getExpensesByCategory = asyncHandler(async (req, res) => {
     return sendCsv(res, 'expenses-by-category.csv', ['category','count','total'], items.map(i => ({ ...i, total: paiseToRupees(i.totalPaise) })));
   }
   res.json({ from, to, items });
+});
+
+export const getCashFlow = asyncHandler(async (req, res) => {
+  const { from, to } = parseDateRange(req.query);
+
+  const [orderAgg] = await Order.aggregate([
+    { $match: { orderDate: { $gte: from, $lte: to }, status: { $nin: ['Cancelled'] } } },
+    { $group: { _id: null, totalPaise: { $sum: '$amountPaidPaise' }, count: { $sum: 1 } } },
+  ]);
+
+  const [purchaseAgg] = await Purchase.aggregate([
+    { $match: { purchaseDate: { $gte: from, $lte: to }, status: { $ne: 'Cancelled' } } },
+    { $group: { _id: null, totalPaise: { $sum: '$amountPaidPaise' }, count: { $sum: 1 } } },
+  ]);
+
+  const [expenseAgg] = await Expense.aggregate([
+    { $match: { date: { $gte: from, $lte: to } } },
+    { $group: { _id: null, totalPaise: { $sum: '$amountPaise' }, count: { $sum: 1 } } },
+  ]);
+
+  const cashInPaise = orderAgg?.[0]?.totalPaise || 0;
+  const purchasePaymentsPaise = purchaseAgg?.[0]?.totalPaise || 0;
+  const expensePaymentsPaise = expenseAgg?.[0]?.totalPaise || 0;
+  const cashOutPaise = purchasePaymentsPaise + expensePaymentsPaise;
+  const netCashFlowPaise = cashInPaise - cashOutPaise;
+
+  const [orderByDay, purchaseByDay, expenseByDay] = await Promise.all([
+    Order.aggregate([
+      { $match: { orderDate: { $gte: from, $lte: to }, status: { $nin: ['Cancelled'] } } },
+      { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$orderDate' } }, inPaise: { $sum: '$amountPaidPaise' } } },
+    ]),
+    Purchase.aggregate([
+      { $match: { purchaseDate: { $gte: from, $lte: to }, status: { $ne: 'Cancelled' } } },
+      { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$purchaseDate' } }, purchaseOutPaise: { $sum: '$amountPaidPaise' } } },
+    ]),
+    Expense.aggregate([
+      { $match: { date: { $gte: from, $lte: to } } },
+      { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$date' } }, expenseOutPaise: { $sum: '$amountPaise' } } },
+    ]),
+  ]);
+
+  const byDate = new Map();
+  for (const r of orderByDay) byDate.set(r._id, { ...(byDate.get(r._id) || {}), date: r._id, inPaise: r.inPaise });
+  for (const r of purchaseByDay) byDate.set(r._id, { ...(byDate.get(r._id) || { date: r._id }), date: r._id, purchaseOutPaise: r.purchaseOutPaise });
+  for (const r of expenseByDay) byDate.set(r._id, { ...(byDate.get(r._id) || { date: r._id }), date: r._id, expenseOutPaise: r.expenseOutPaise });
+
+  const items = Array.from(byDate.values())
+    .map((r) => ({
+      date: r.date,
+      inPaise: r.inPaise || 0,
+      purchaseOutPaise: r.purchaseOutPaise || 0,
+      expenseOutPaise: r.expenseOutPaise || 0,
+      outPaise: (r.purchaseOutPaise || 0) + (r.expenseOutPaise || 0),
+      netPaise: (r.inPaise || 0) - ((r.purchaseOutPaise || 0) + (r.expenseOutPaise || 0)),
+    }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  const report = {
+    from, to,
+    cashInPaise,
+    purchasePaymentsPaise,
+    expensePaymentsPaise,
+    cashOutPaise,
+    netCashFlowPaise,
+    counts: {
+      orders: orderAgg?.[0]?.count || 0,
+      purchases: purchaseAgg?.[0]?.count || 0,
+      expenses: expenseAgg?.[0]?.count || 0,
+    },
+    items,
+  };
+
+  if (req.query.format === 'csv') {
+    return sendCsv(res, 'cash-flow.csv', ['date', 'cashIn', 'purchasePayments', 'expensePayments', 'cashOut', 'netCashFlow'],
+      items.map((i) => ({ date: i.date, cashIn: paiseToRupees(i.inPaise), purchasePayments: paiseToRupees(i.purchaseOutPaise), expensePayments: paiseToRupees(i.expenseOutPaise), cashOut: paiseToRupees(i.outPaise), netCashFlow: paiseToRupees(i.netPaise) })));
+  }
+
+  res.json({ report });
 });

@@ -229,15 +229,21 @@ Base URL: `/api`
 - `DELETE /api/capital/:id` - delete capital entry
 
 ### Reports
-- `GET /api/reports/profit-overview` - revenue/COGS/gross/net profit (supports `from`, `to`, `format=csv`)
-- `GET /api/reports/sales-by-date`
-- `GET /api/reports/sales-by-channel`
-- `GET /api/reports/best-sellers`
-- `GET /api/reports/inventory-valuation`
-- `GET /api/reports/expenses-by-category`
+- \GET /api/reports/profit-overview\ - revenue/COGS/gross/net profit (supports \rom\, \	o\, \ormat=csv\)
+- \GET /api/reports/sales-by-date\ - sales totals by day
+- \GET /api/reports/sales-by-channel\ - sales totals by channel
+- \GET /api/reports/best-sellers\ - top products by quantity/revenue
+- \GET /api/reports/inventory-valuation\ - current active inventory cost/retail value
+- \GET /api/reports/expenses-by-category\ - expense totals by category
+- \GET /api/reports/cash-flow\ - cash in/out/net cash flow (includes capital; CSV)
+- \GET /api/reports/accounting-summary\ - combined P&L, cash flow, and balance snapshot (CSV)
+- \GET /api/reports/receivables\ - outstanding customer dues (CSV)
+- \GET /api/reports/payables\ - outstanding supplier dues (CSV)
+- \GET /api/reports/ledger\ - derived cash ledger / transaction register (CSV)
+- \GET /api/reports/payment-methods\ - payment method breakdown (CSV)
 
 ### System
-- `GET /api/health` - API health status
+- \GET /api/health\ - API health status
 
 Planned next: more UI polish/tests, charting/date-range dashboard refinements, and purchase/order safety hardening.
 

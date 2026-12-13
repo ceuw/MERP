@@ -119,7 +119,7 @@ export default function AppLayout() {
       {/* Main area */}
       <div className="md:pl-64 flex flex-col min-h-screen">
         {/* Top bar */}
-        <header className="sticky top-0 z-20 h-14 md:h-16 bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] backdrop-blur border-b border-[var(--border)] px-4 md:px-6 flex items-center justify-between gap-3">
+        <header className="sticky top-0 z-20 h-14 md:h-16 bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] backdrop-blur border-b border-[var(--border)] px-4 md:px-6 flex items-center justify-between gap-3 print:hidden">
           <div className="flex items-center gap-3 min-w-0">
             <div className="md:hidden w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-contrast)] flex items-center justify-center flex-shrink-0">
               <Store size={16} />
@@ -162,7 +162,7 @@ export default function AppLayout() {
       </div>
 
       {/* Mobile bottom nav */}
-      <nav className="md:hidden fixed inset-x-3 bottom-[calc(10px+env(safe-area-inset-bottom))] z-30">
+      <nav className="md:hidden fixed inset-x-3 bottom-[calc(10px+env(safe-area-inset-bottom))] z-30 print:hidden">
         <liquid-glass shape="rect" radius="24" scheme="auto" style={{ display: 'block', borderRadius: '24px' }}>
           <div className="grid grid-cols-4 gap-1 px-2 py-1.5 bg-[color-mix(in_srgb,var(--surface)_55%,transparent)] rounded-[24px] border border-[color-mix(in_srgb,var(--border)_70%,transparent)] backdrop-blur-sm">
             {primaryItems.map((item) => {
